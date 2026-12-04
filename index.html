@@ -1,1 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Coin Toss — Premium</title>
+<style>
+/* ============ RESET ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+:root {
+  --gold-1: #fff8e0;
+  --gold-2: #ffe9a8;
+  --gold-3: #f3c345;
+  --gold-4: #d19a10;
+  --gold-5: #8a5f08;
+  --txt: #f4f1e8;
+  --muted: #8d8aa0;
+  --ease-out: cubic-bezier(.16, .84, .32, 1);
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #08090f;
+  color: var(--txt);
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ============ AMBIENT BACKGROUND ============ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(104, 62, 214, .30), transparent 62%),
+    radial-gradient(820px 720px at 88% 105%, rgba(0, 190, 175, .17), transparent 62%),
+    radial-gradient(600px 520px at 50% 45%, rgba(255, 200, 80, .07), transparent 72%);
+  pointer-events: none;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 15%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 15%, transparent 72%);
+  pointer-events: none;
+}
+
+/* ============ CARD ============ */
+.app {
+  position: relative;
+  z-index: 1;
+  width: min(94vw, 430px);
+  padding: 30px 26px 28px;
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.022));
+  border: 1px solid rgba(255,255,255,.09);
+  box-shadow:
+    0 44px 90px -34px rgba(0,0,0,.95),
+    0 0 0 1px rgba(255,255,255,.03) inset,
+    0 1px 0 rgba(255,255,255,.13) inset;
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  text-align: center;
+}
+
+.top-label {
+  font-size: 10.5px;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(255, 233, 168, .62);
+  margin-bottom: 2px;
+}
+
+/* ============ SCENE ============ */
+.scene {
+  position: relative;
+  height: 286px;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  perspective-origin: 50% 42%;
+}
+
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 330px;
+  height: 330px;
+  margin: -165px 0 0 -165px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 205, 90, .24), transparent 62%);
+  filter: blur(18px);
+  pointer-events: none;
+  animation: breathe 6.5s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { opacity: .65; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.09); }
+}
+
+.float {
+  transform-style: preserve-3d;
+  animation: float 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+.float.paused { animation-play-state: paused; }
+
+@keyframes float {
+  0%, 100% { transform: rotateX(-10deg) translateY(0); }
+  50%      { transform: rotateX(-10deg) translateY(-9px); }
+}
+
+.coin-wrap {
+  width: 176px;
+  height: 176px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.coin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  will-change: transform;
+  cursor: pointer;
+}
+
+/* ---------- EDGE (thickness) ---------- */
+.edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffe9a8 0%, #d9a522 30%, #8a5f08 58%, #c99a2c 84%, #ffe9a8 100%);
+  box-shadow: inset 0 0 10px rgba(70, 44, 0, .55);
+}
+
+/* ---------- FACES ---------- */
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 26%,
+      #fffdf0 0%, #ffeaa0 16%, #f8cf5e 40%,
+      #e0a924 66%, #b07d12 86%, #8a5f08 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 245, 205, .48),
+    inset 0 0 28px rgba(120, 75, 0, .45),
+    0 0 34px rgba(255, 200, 80, .18);
+}
+
+.face.front { transform: translateZ(5.5px); }
+.face.back  { transform: rotateX(180deg) translateZ(5.5px); }
+
+/* engraved inner ring */
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 244, 200, .5);
+  box-shadow:
+    inset 0 0 15px rgba(110, 70, 0, .32),
+    0 0 0 1px rgba(120, 80, 10, .22);
+}
+
+/* metallic sheen */
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg,
+    transparent 0deg,
+    rgba(255,255,255,.50) 24deg,
+    transparent 52deg,
+    transparent 176deg,
+    rgba(255,255,255,.26) 206deg,
+    transparent 242deg);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.emblem {
+  position: relative;
+  z-index: 2;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 78px;
+  font-weight: 700;
+  line-height: 1;
+  color: #8a5a06;
+  text-shadow:
+    0 2px 0 rgba(255, 248, 205, .92),
+    0 -2px 3px rgba(85, 52, 0, .55),
+    0 0 26px rgba(255, 215, 110, .55);
+  user-select: none;
+}
+
+/* ---------- SHADOW & RIPPLE ---------- */
+.shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: 132px;
+  height: 20px;
+  margin-left: -66px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+    rgba(0,0,0,.62) 0%, rgba(0,0,0,.30) 46%, transparent 72%);
+  filter: blur(7px);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.ripple {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 124px;
+  height: 20px;
+  margin-left: -62px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 220, 130, .85);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============ RESULT ============ */
+.result {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  background: linear-gradient(180deg, #fff8e0 0%, #f3c345 58%, #d19a10 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 5px 20px rgba(243, 195, 69, .38));
+  transition: opacity .28s ease;
+}
+.result.muted {
+  background: linear-gradient(180deg, #d4d0e2, #8d8aa0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  filter: none;
+}
+.result.pop { animation: pop .55s cubic-bezier(.2, .9, .3, 1.45); }
+
+@keyframes pop {
+  0%   { transform: scale(.72); opacity: 0; }
+  62%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+/* ============ STATS ============ */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0 22px;
+}
+
+.stat {
+  padding: 12px 6px 11px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .042);
+  border: 1px solid rgba(255, 255, 255, .07);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: background .3s, border-color .3s;
+}
+.stat:hover {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 220, 140, .22);
+}
+
+.stat .label {
+  font-size: 9.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.stat .value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #f7e6b0;
+  line-height: 1;
+}
+
+/* ============ BUTTON ============ */
+.flip-btn {
+  position: relative;
+  width: 100%;
+  padding: 17px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 226, 150, .5);
+  background: linear-gradient(180deg, #ffeeb8 0%, #f5c84a 42%, #d19a10 100%);
+  color: #452c00;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 14px 34px -12px rgba(243, 195, 69, .75),
+    0 2px 0 rgba(255, 255, 255, .55) inset,
+    0 -3px 10px rgba(120, 80, 0, .35) inset;
+  transition: transform .22s var(--ease-out), box-shadow .3s, filter .3s;
+}
+
+.flip-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent);
+  transform: skewX(-22deg);
+  transition: left .55s var(--ease-out);
+}
+.flip-btn:hover::after { left: 130%; }
+
+.flip-btn:hover {
+  transform: translateY(-2px) scale(1.012);
+  box-shadow:
+    0 20px 44px -12px rgba(243, 195, 69, .9),
+    0 2px 0 rgba(255, 255, 255, .65) inset,
+    0 -3px 10px rgba(120, 80, 0, .35) inset;
+}
+.flip-btn:active { transform: translateY(1px) scale(.985); }
+.flip-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+  filter: saturate(.6);
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-height: 720px) {
+  .scene { height: 240px; }
+  .coin-wrap { width: 148px; height: 148px; }
+  .emblem { font-size: 66px; }
+  .result { height: 40px; font-size: 23px; }
+  .stats { margin: 12px 0 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top-label">Coin Toss</div>
+
+  <div class="scene">
+    <div class="glow"></div>
+
+    <div class="float" id="float">
+      <div class="coin-wrap" id="coinWrap">
+        <div class="coin" id="coin">
+          <div class="face front"><span class="emblem">H</span></div>
+          <div class="face back"><span class="emblem">T</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shadow" id="shadow"></div>
+    <div class="ripple" id="ripple"></div>
+  </div>
+
+  <div class="result" id="result" aria-live="polite">Ready?</div>
+
+  <div class="stats">
+    <div class="stat"><span class="label">Heads</span><span class="value" id="headsCount">0</span></div>
+    <div class="stat"><span class="label">Tails</span><span class="value" id="tailsCount">0</span></div>
+    <div class="stat"><span class="label">Total</span><span class="value" id="totalCount">0</span></div>
+  </div>
+
+  <button class="flip-btn" id="flipBtn">Flip Coin</button>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------------- Elements ---------------- */
+  const coinEl    = document.getElementById("coin");
+  const wrapEl    = document.getElementById("coinWrap");
+  const floatEl   = document.getElementById("float");
+  const shadowEl  = document.getElementById("shadow");
+  const rippleEl  = document.getElementById("ripple");
+  const resultEl  = document.getElementById("result");
+  const btn       = document.getElementById("flipBtn");
+  const elHeads   = document.getElementById("headsCount");
+  const elTails   = document.getElementById("tailsCount");
+  const elTotal   = document.getElementById("totalCount");
+
+  /* ---------------- Build coin thickness ---------------- */
+  const THICKNESS = 5;
+  for (let z = -THICKNESS; z <= THICKNESS; z++) {
+    const layer = document.createElement("div");
+    layer.className = "edge";
+    layer.style.transform = `translateZ(${z}px)`;
+    coinEl.appendChild(layer);
+  }
+
+  /* ---------------- State ---------------- */
+  let rotation = 0;           // accumulated rotateX in degrees
+  let busy = false;
+  const counts = { heads: 0, tails: 0 };
+
+  /* ---------------- Audio (tiny synth) ---------------- */
+  let ac = null;
+  function audio() {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      return ac;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, delay = 0) {
+    const c = audio();
+    if (!c) return;
+    const t0 = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.06);
+  }
+  const playTick = () => tone(1250, 0.06, "square", 0.018);
+  const playLand = () => {
+    tone(1046, 0.28, "sine",     0.045);
+    tone(1568, 0.34, "triangle", 0.05, 0.02);
+    tone(2093, 0.40, "sine",     0.026, 0.06);
+  };
+
+  /* ---------------- Flip ---------------- */
+  function flip() {
+    if (busy) return;
+    busy = true;
+    btn.disabled = true;
+    floatEl.classList.add("paused");
+
+    const isHeads   = Math.random() < 0.5;
+    const faceAngle = isHeads ? 0 : 180;
+
+    /* Compute a target angle that lands on the correct face,
+       always spinning forward 5–8 full turns. */
+    const from   = rotation;
+    const spins  = 5 + Math.floor(Math.random() * 4);
+    let target   = from + spins * 360;
+    const mod    = ((target % 360) + 360) % 360;
+    target += (((faceAngle - mod) % 360) + 360) % 360;
+
+    const DURATION = 1900;
+
+    /* Result label */
+    resultEl.classList.remove("pop");
+    resultEl.classList.add("muted");
+    resultEl.textContent = "Flipping";
+
+    /* 1. Rotation */
+    const rotAnim = coinEl.animate(
+      [
+        { transform: `rotateX(${from}deg)` },
+        { transform: `rotateX(${target}deg)` }
+      ],
+      { duration: DURATION, easing: "cubic-bezier(.16,.62,.25,1)", fill: "forwards" }
+    );
+
+    /* 2. Vertical hop (gravity arc) */
+    wrapEl.animate(
+      [
+        { transform: "translateY(0)",      offset: 0,    easing: "cubic-bezier(.15,.62,.40,1)" },
+        { transform: "translateY(-160px)", offset: 0.45, easing: "cubic-bezier(.55,0,.85,.38)" },
+        { transform: "translateY(0)",      offset: 1 }
+      ],
+      { duration: DURATION }
+    );
+
+    /* 3. Shadow reacts to height */
+    shadowEl.animate(
+      [
+        { transform: "scale(1)",   opacity: 1,   offset: 0,    easing: "cubic-bezier(.15,.62,.40,1)" },
+        { transform: "scale(.45)", opacity: .35, offset: 0.45, easing: "cubic-bezier(.55,0,.85,.38)" },
+        { transform: "scale(1)",   opacity: 1,   offset: 1 }
+      ],
+      { duration: DURATION }
+    );
+
+    playTick();
+
+    /* ---------------- On landing ---------------- */
+    rotAnim.onfinish = () => {
+      rotation = target;
+      coinEl.style.transform = `rotateX(${target}deg)`;
+      rotAnim.cancel();
+
+      floatEl.classList.remove("paused");
+
+      /* landing ripple */
+      rippleEl.animate(
+        [
+          { transform: "scale(.35)", opacity: .85 },
+          { transform: "scale(2.1)", opacity: 0 }
+        ],
+        { duration: 720, easing: "cubic-bezier(.2,.7,.3,1)" }
+      );
+
+      /* stats */
+      counts[isHeads ? "heads" : "tails"]++;
+      elHeads.textContent = counts.heads;
+      elTails.textContent = counts.tails;
+      elTotal.textContent = counts.heads + counts.tails;
+
+      /* result text */
+      resultEl.classList.remove("muted");
+      resultEl.textContent = isHeads ? "Heads" : "Tails";
+      void resultEl.offsetWidth;
+      resultEl.classList.add("pop");
+
+      playLand();
+
+      busy = false;
+      btn.disabled = false;
+    };
+  }
+
+  /* ---------------- Events ---------------- */
+  btn.addEventListener("click", flip);
+  coinEl.addEventListener("click", flip);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      flip();
+    }
+  });
+})();
+</script>
+</body>
+</html>
