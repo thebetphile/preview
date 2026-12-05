@@ -2,79 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-<title>Aviator — Crash Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070a12" />
+<title>Aviator — Crash Game (Mobile)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
   --green:#1fd97a; --green-d:#0fa85c;
   --red:#ff4757; --gold:#ffc93c; --blue:#4a9eff;
   --text:#e8eefc; --muted:#7e8aa3;
-  --line:rgba(255,255,255,.075);
-  --panel:rgba(18,25,40,.82);
+  --line:rgba(255,255,255,.08);
+  --panel:rgba(18,25,40,.88);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
 }
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
 body{
   font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   background:
-    radial-gradient(900px 620px at 12% -12%, #1b2a4d 0%, transparent 62%),
-    radial-gradient(900px 620px at 92% 112%, #2a1440 0%, transparent 62%),
+    radial-gradient(600px 420px at 15% -10%, #1b2a4d 0%, transparent 62%),
+    radial-gradient(600px 420px at 90% 110%, #2a1440 0%, transparent 62%),
     #070a12;
   color:var(--text);
-  display:grid; place-items:center;
-  overflow:hidden;
   -webkit-font-smoothing:antialiased;
   user-select:none;
+  overscroll-behavior:none;
+  touch-action:manipulation;
 }
-::-webkit-scrollbar{width:0}
 
+/* ========== APP SHELL ========== */
 .app{
-  width:min(1080px,100%);
-  height:100%; max-height:820px;
-  display:flex; flex-direction:column;
-  gap:12px; padding:14px;
+  height:100dvh;
+  height:100vh;
+  display:flex;flex-direction:column;
+  padding:calc(8px + var(--safe-t)) 10px calc(8px + var(--safe-b));
+  gap:8px;
 }
 
-/* ============ TOP BAR ============ */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
-.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.6px;font-size:17px}
+/* ========== TOP BAR ========== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;flex:0 0 auto;min-height:44px;
+}
+.brand{display:flex;align-items:center;gap:9px}
 .brand-icon{
-  width:40px;height:40px;display:grid;place-items:center;border-radius:13px;
+  width:36px;height:36px;display:grid;place-items:center;border-radius:11px;
   background:linear-gradient(140deg,#ff6b81,#ff4757 55%,#c0392b);
-  box-shadow:0 8px 24px rgba(255,71,87,.45), inset 0 1px 0 rgba(255,255,255,.35);
-  transform:rotate(-10deg);
+  box-shadow:0 6px 18px rgba(255,71,87,.4), inset 0 1px 0 rgba(255,255,255,.35);
+  transform:rotate(-10deg);flex:0 0 auto;
 }
-.brand-icon i{font-size:17px;color:#fff}
-.brand-text small{display:block;font-size:9px;letter-spacing:3px;color:var(--muted);font-weight:700;margin-top:1px}
+.brand-icon i{font-size:15px;color:#fff}
+.brand-text{font-weight:900;font-size:15px;letter-spacing:.5px;line-height:1}
+.brand-text small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-top:3px}
 
-.top-right{display:flex;align-items:center;gap:9px}
+.top-right{display:flex;align-items:center;gap:6px}
 .balance-box{
-  display:flex;align-items:center;gap:9px;
-  padding:9px 16px;border-radius:14px;
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:12px;
   background:linear-gradient(180deg,rgba(255,201,60,.16),rgba(255,201,60,.05));
   border:1px solid rgba(255,201,60,.3);
-  font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;
+  font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;
+  white-space:nowrap;
 }
-.balance-box i{color:var(--gold);font-size:15px}
-.balance-box .lbl{font-size:9px;letter-spacing:1.5px;color:var(--muted);font-weight:800}
+.balance-box i{color:var(--gold);font-size:12px}
+.balance-box .lbl{font-size:8px;letter-spacing:1px;color:var(--muted);font-weight:800}
 .balance-box.flash{animation:balFlash .65s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes balFlash{
-  0%{transform:scale(1);box-shadow:0 0 0 rgba(255,201,60,0)}
-  40%{transform:scale(1.09);box-shadow:0 0 30px rgba(255,201,60,.6)}
-  100%{transform:scale(1);box-shadow:0 0 0 rgba(255,201,60,0)}
+  0%{transform:scale(1)}
+  40%{transform:scale(1.08);box-shadow:0 0 26px rgba(255,201,60,.6)}
+  100%{transform:scale(1)}
 }
 .reset-btn{
-  display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;cursor:pointer;
-  background:rgba(255,255,255,.055);border:1px solid var(--line);
-  color:var(--text);font-family:inherit;font-weight:800;font-size:12.5px;letter-spacing:.4px;
-  transition:.2s;
+  width:38px;height:38px;display:grid;place-items:center;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:var(--text);font-size:13px;transition:.2s;flex:0 0 auto;
 }
-.reset-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.reset-btn:active{transform:scale(.9);background:rgba(255,255,255,.14)}
 .reset-btn i{transition:transform .55s cubic-bezier(.5,-.4,.4,1.4)}
-.reset-btn:hover i{transform:rotate(-360deg)}
+.reset-btn:active i{transform:rotate(-360deg)}
 .reset-btn.broke{
   background:linear-gradient(180deg,#ff6b81,#e0303f);
   border-color:#ff4757;color:#fff;
@@ -82,41 +90,41 @@ body{
 }
 @keyframes pulseRed{
   0%,100%{box-shadow:0 0 0 0 rgba(255,71,87,.55)}
-  50%{box-shadow:0 0 0 12px rgba(255,71,87,0)}
+  50%{box-shadow:0 0 0 10px rgba(255,71,87,0)}
 }
 
-/* ============ STAGE ============ */
+/* ========== STAGE ========== */
 .stage{
-  position:relative;flex:1 1 auto;min-height:230px;
-  border-radius:22px;overflow:hidden;
+  position:relative;flex:1 1 auto;min-height:160px;
+  border-radius:20px;overflow:hidden;
   background:linear-gradient(180deg,#0e1729 0%,#080d18 100%);
   border:1px solid var(--line);
-  box-shadow:inset 0 0 90px rgba(80,120,255,.07), 0 22px 50px rgba(0,0,0,.5);
+  box-shadow:inset 0 0 70px rgba(80,120,255,.07), 0 14px 34px rgba(0,0,0,.5);
 }
 .stage.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{
   0%,100%{transform:translate(0,0) rotate(0)}
-  20%{transform:translate(-9px,5px) rotate(-.5deg)}
-  40%{transform:translate(8px,-6px) rotate(.5deg)}
-  60%{transform:translate(-6px,-4px) rotate(-.3deg)}
-  80%{transform:translate(5px,5px) rotate(.3deg)}
+  20%{transform:translate(-7px,4px) rotate(-.5deg)}
+  40%{transform:translate(6px,-5px) rotate(.5deg)}
+  60%{transform:translate(-5px,-3px) rotate(-.3deg)}
+  80%{transform:translate(4px,4px) rotate(.3deg)}
 }
 canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 .overlay-center{
   position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:4px;pointer-events:none;
+  align-items:center;justify-content:center;gap:2px;pointer-events:none;
 }
 .multiplier{
-  font-size:clamp(44px,9vw,100px);font-weight:900;letter-spacing:-4px;line-height:1;
+  font-size:clamp(40px,13vw,84px);font-weight:900;letter-spacing:-3px;line-height:1;
   color:#fff;font-variant-numeric:tabular-nums;
-  text-shadow:0 0 40px rgba(120,180,255,.55),0 0 110px rgba(80,120,255,.35);
+  text-shadow:0 0 30px rgba(120,180,255,.55),0 0 80px rgba(80,120,255,.3);
   transition:color .25s, text-shadow .25s;
 }
 .multiplier .x{font-size:.42em;opacity:.55;margin-left:2px;letter-spacing:0}
 .multiplier.crashed{
   color:var(--red);
-  text-shadow:0 0 50px rgba(255,71,87,.85),0 0 120px rgba(255,71,87,.5);
+  text-shadow:0 0 40px rgba(255,71,87,.85),0 0 100px rgba(255,71,87,.45);
 }
 .multiplier.flying{animation:multPulse .9s ease-in-out infinite}
 @keyframes multPulse{
@@ -124,8 +132,8 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
   50%{transform:scale(1.035)}
 }
 .status{
-  font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;
-  color:var(--muted);
+  font-size:10.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
+  color:var(--muted);text-align:center;padding:0 14px;
 }
 .status.live{color:var(--gold)}
 
@@ -137,44 +145,51 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes crashFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 
 .toast{
-  position:absolute;top:14px;left:50%;transform:translate(-50%,-140%);
-  padding:10px 20px;border-radius:13px;font-size:13px;font-weight:800;letter-spacing:.3px;
-  background:rgba(12,18,30,.94);border:1px solid var(--line);
-  box-shadow:0 14px 34px rgba(0,0,0,.55);
+  position:absolute;top:10px;left:50%;transform:translate(-50%,-160%);
+  padding:9px 16px;border-radius:11px;font-size:12px;font-weight:800;letter-spacing:.2px;
+  background:rgba(12,18,30,.95);border:1px solid var(--line);
+  box-shadow:0 12px 28px rgba(0,0,0,.55);
   transition:transform .4s cubic-bezier(.2,.9,.3,1.4), opacity .3s;
   opacity:0;white-space:nowrap;backdrop-filter:blur(12px);z-index:20;
+  max-width:92%;
 }
 .toast.show{transform:translate(-50%,0);opacity:1}
-.toast.win{color:var(--green);border-color:rgba(31,217,122,.45);box-shadow:0 14px 34px rgba(31,217,122,.22)}
-.toast.lose{color:var(--red);border-color:rgba(255,71,87,.45);box-shadow:0 14px 34px rgba(255,71,87,.22)}
+.toast.win{color:var(--green);border-color:rgba(31,217,122,.45)}
+.toast.lose{color:var(--red);border-color:rgba(255,71,87,.45)}
 
-/* ============ CONTROLS ============ */
+/* ========== MOBILE CONTROLS (bottom sheet) ========== */
 .controls{
-  display:grid;grid-template-columns:1.15fr .95fr 1.05fr;gap:11px;flex:0 0 auto;
+  flex:0 0 auto;
+  display:flex;flex-direction:column;gap:8px;
 }
+
+.row-top{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+
 .panel{
-  background:var(--panel);border:1px solid var(--line);border-radius:18px;
-  padding:12px;display:flex;flex-direction:column;gap:9px;backdrop-filter:blur(14px);
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:9px 10px;display:flex;flex-direction:column;gap:7px;
+  backdrop-filter:blur(14px);
 }
 .panel-label{
-  display:flex;align-items:center;gap:7px;
-  font-size:10.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:5px;
+  font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);
 }
-.panel-label i{color:var(--blue);font-size:11px}
+.panel-label i{color:var(--blue);font-size:10px}
 
-.bet-input-row{display:flex;align-items:center;gap:8px}
+.bet-input-row{display:flex;align-items:center;gap:5px}
 .mini-btn{
-  width:40px;height:42px;flex:0 0 auto;border-radius:12px;cursor:pointer;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);
-  color:var(--text);font-family:inherit;font-weight:900;font-size:13px;
-  transition:transform .13s,background .15s;
+  width:36px;height:38px;flex:0 0 auto;border-radius:10px;cursor:pointer;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-weight:900;font-size:12px;
+  transition:transform .1s,background .15s;
 }
-.mini-btn:hover{background:rgba(255,255,255,.14)}
-.mini-btn:active{transform:scale(.9)}
+.mini-btn:active{transform:scale(.9);background:rgba(255,255,255,.16)}
 #betInput{
-  flex:1;min-width:0;height:42px;text-align:center;
-  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:12px;
-  color:var(--text);font-family:inherit;font-weight:900;font-size:16.5px;
+  flex:1;min-width:0;height:38px;text-align:center;
+  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);font-family:inherit;font-weight:900;font-size:15px;
   font-variant-numeric:tabular-nums;outline:none;transition:.2s;
 }
 #betInput:focus{border-color:rgba(74,158,255,.65);box-shadow:0 0 0 3px rgba(74,158,255,.14)}
@@ -182,52 +197,53 @@ input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
 
-.chips{display:flex;gap:6px}
+.chips{display:flex;gap:5px}
 .chip{
-  flex:1;padding:7px 0;border-radius:10px;cursor:pointer;
+  flex:1;padding:6px 0;border-radius:9px;cursor:pointer;
   background:rgba(255,255,255,.05);border:1px solid var(--line);
-  color:var(--muted);font-family:inherit;font-weight:800;font-size:11.5px;
+  color:var(--muted);font-family:inherit;font-weight:800;font-size:10.5px;
   transition:.15s;
 }
-.chip:hover{background:rgba(255,255,255,.13);color:var(--text);transform:translateY(-1px)}
-.chip:active{transform:translateY(0) scale(.95)}
+.chip:active{transform:scale(.93);background:rgba(255,255,255,.15);color:var(--text)}
 
-.auto-row{display:flex;align-items:center;gap:10px}
+.auto-row{display:flex;align-items:center;gap:8px}
 .switch{
-  width:48px;height:27px;flex:0 0 auto;border-radius:99px;border:none;cursor:pointer;
+  width:44px;height:25px;flex:0 0 auto;border-radius:99px;border:none;cursor:pointer;
   background:rgba(255,255,255,.13);position:relative;transition:.28s;
 }
 .switch span{
-  position:absolute;top:3.5px;left:3.5px;width:20px;height:20px;border-radius:50%;
+  position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
   background:#fff;transition:.28s cubic-bezier(.2,.9,.3,1.4);
-  box-shadow:0 2px 7px rgba(0,0,0,.45);
+  box-shadow:0 2px 6px rgba(0,0,0,.45);
 }
-.switch.on{background:var(--green);box-shadow:0 0 18px rgba(31,217,122,.55)}
-.switch.on span{left:24.5px}
+.switch.on{background:var(--green);box-shadow:0 0 16px rgba(31,217,122,.55)}
+.switch.on span{left:22px}
 
 .auto-input-wrap{
-  flex:1;display:flex;align-items:center;gap:4px;height:42px;padding:0 12px;
-  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:12px;
-  transition:.2s;
+  flex:1;display:flex;align-items:center;gap:3px;height:38px;padding:0 10px;
+  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:10px;
+  transition:.2s;min-width:0;
 }
 .auto-input-wrap.active{border-color:rgba(31,217,122,.55);box-shadow:0 0 0 3px rgba(31,217,122,.1)}
 .auto-input-wrap input{
   flex:1;min-width:0;background:none;border:none;outline:none;
-  color:var(--text);font-family:inherit;font-weight:900;font-size:16px;
+  color:var(--text);font-family:inherit;font-weight:900;font-size:15px;
   font-variant-numeric:tabular-nums;text-align:right;
 }
 .auto-input-wrap input:disabled{opacity:.35}
-.auto-input-wrap .sfx{font-weight:900;color:var(--muted);font-size:14px}
-.auto-hint{font-size:10.5px;font-weight:700;letter-spacing:.6px;color:var(--muted);min-height:13px}
+.auto-input-wrap .sfx{font-weight:900;color:var(--muted);font-size:12px}
+.auto-hint{font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--muted);min-height:11px}
 .auto-hint.on{color:var(--green)}
 
+/* ========== BIG ACTION BUTTON ========== */
 .action-btn{
-  position:relative;overflow:hidden;border:none;border-radius:18px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-family:inherit;color:#04140a;min-height:82px;
+  position:relative;overflow:hidden;border:none;border-radius:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-family:inherit;color:#04140a;height:60px;flex:0 0 auto;
   background:linear-gradient(180deg,#35f093,#0fa85c);
-  box-shadow:0 12px 32px rgba(31,217,122,.35),inset 0 1px 0 rgba(255,255,255,.4);
-  transition:transform .12s,box-shadow .28s,background .3s,color .3s;
+  box-shadow:0 8px 26px rgba(31,217,122,.35),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .1s,box-shadow .28s,background .3s,color .3s;
+  padding:0 16px;
 }
 .action-btn::after{
   content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;
@@ -235,22 +251,22 @@ input[type=number]{-moz-appearance:textfield}
   transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite;
 }
 @keyframes shine{0%,72%{left:-60%}100%{left:150%}}
-.action-btn:active{transform:scale(.965)}
-.btn-text{font-size:19px;font-weight:900;letter-spacing:1.2px;z-index:1}
-.btn-sub{font-size:12.5px;font-weight:800;opacity:.72;letter-spacing:.4px;z-index:1;font-variant-numeric:tabular-nums}
+.action-btn:active{transform:scale(.97)}
+.btn-text{font-size:17px;font-weight:900;letter-spacing:1px;z-index:1;white-space:nowrap}
+.btn-sub{font-size:13px;font-weight:800;opacity:.75;letter-spacing:.3px;z-index:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .action-btn.cashout{
   background:linear-gradient(180deg,#ffd75e,#f0a500);color:#2b1a00;
-  box-shadow:0 12px 34px rgba(255,201,60,.45),inset 0 1px 0 rgba(255,255,255,.5);
+  box-shadow:0 8px 28px rgba(255,201,60,.45),inset 0 1px 0 rgba(255,255,255,.5);
   animation:cashPulse 1s ease-in-out infinite;
 }
 @keyframes cashPulse{
-  0%,100%{box-shadow:0 12px 34px rgba(255,201,60,.45),inset 0 1px 0 rgba(255,255,255,.5)}
-  50%{box-shadow:0 12px 44px rgba(255,201,60,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+  0%,100%{box-shadow:0 8px 28px rgba(255,201,60,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+  50%{box-shadow:0 8px 40px rgba(255,201,60,.85),inset 0 1px 0 rgba(255,255,255,.5)}
 }
 .action-btn.cancel{
   background:linear-gradient(180deg,#ffa14a,#e06c00);color:#2b1500;
-  box-shadow:0 12px 30px rgba(255,140,50,.32),inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 8px 24px rgba(255,140,50,.32),inset 0 1px 0 rgba(255,255,255,.35);
 }
 .action-btn.disabled{
   background:linear-gradient(180deg,#2b3547,#1c2432);color:var(--muted);cursor:not-allowed;
@@ -258,18 +274,29 @@ input[type=number]{-moz-appearance:textfield}
 }
 .action-btn.disabled::after{display:none}
 
-@media (max-width:780px){
-  .controls{grid-template-columns:1fr 1fr}
-  .action-btn{grid-column:1/-1;min-height:70px}
-  .brand-text{display:none}
-  .balance-box{padding:8px 13px;font-size:14.5px}
-  .reset-btn span{display:none}
-  .reset-btn{padding:10px 13px}
+/* ========== LANDSCAPE / TABLET ========== */
+@media (min-width:560px){
+  .row-top{grid-template-columns:1fr 1fr;}
+  .btn-text{font-size:19px}
+  .btn-sub{font-size:14px}
+  .action-btn{height:64px}
 }
+@media (min-width:820px){
+  .app{max-width:1000px;margin:0 auto}
+}
+
+/* short screens: compress */
 @media (max-height:640px){
-  .multiplier{font-size:clamp(34px,7vw,64px)}
-  .action-btn{min-height:64px}
-  .btn-text{font-size:16px}
+  .brand-text small{display:none}
+  .multiplier{font-size:clamp(34px,10vw,60px)}
+  .action-btn{height:54px}
+  .btn-text{font-size:15px}
+  .panel{padding:7px 9px;gap:5px}
+  .chips{display:none}
+}
+@media (max-height:500px){
+  .panel-label{display:none}
+  .action-btn{height:48px}
 }
 </style>
 </head>
@@ -289,8 +316,8 @@ input[type=number]{-moz-appearance:textfield}
         <span id="balance">5,000</span>
         <span class="lbl">COINS</span>
       </div>
-      <button class="reset-btn" id="resetBtn">
-        <i class="fa-solid fa-arrow-rotate-left"></i><span>Reset</span>
+      <button class="reset-btn" id="resetBtn" aria-label="Reset">
+        <i class="fa-solid fa-arrow-rotate-left"></i>
       </button>
     </div>
   </div>
@@ -306,36 +333,41 @@ input[type=number]{-moz-appearance:textfield}
     <div class="toast" id="toast"></div>
   </div>
 
-  <!-- ===== CONTROLS ===== -->
+  <!-- ===== MOBILE CONTROLS ===== -->
   <div class="controls">
 
-    <div class="panel">
-      <div class="panel-label"><i class="fa-solid fa-coins"></i> Bet Amount</div>
-      <div class="bet-input-row">
-        <button class="mini-btn" id="halfBtn">½</button>
-        <input type="number" id="betInput" value="100" min="1" step="10">
-        <button class="mini-btn" id="doubleBtn">2×</button>
-      </div>
-      <div class="chips">
-        <button class="chip" data-amt="100">100</button>
-        <button class="chip" data-amt="500">500</button>
-        <button class="chip" data-amt="1000">1K</button>
-        <button class="chip" data-amt="2500">2.5K</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto Cashout</div>
-      <div class="auto-row">
-        <button class="switch" id="autoSwitch"><span></span></button>
-        <div class="auto-input-wrap" id="autoWrap">
-          <input type="number" id="autoInput" value="2.00" step="0.10" min="1.01" disabled>
-          <span class="sfx">x</span>
+    <div class="row-top">
+      <!-- BET PANEL -->
+      <div class="panel">
+        <div class="panel-label"><i class="fa-solid fa-coins"></i> Bet Amount</div>
+        <div class="bet-input-row">
+          <button class="mini-btn" id="halfBtn">½</button>
+          <input type="number" id="betInput" value="100" min="1" step="10" inputmode="numeric">
+          <button class="mini-btn" id="doubleBtn">2×</button>
+        </div>
+        <div class="chips">
+          <button class="chip" data-amt="100">100</button>
+          <button class="chip" data-amt="500">500</button>
+          <button class="chip" data-amt="1000">1K</button>
+          <button class="chip" data-amt="2500">2.5K</button>
         </div>
       </div>
-      <div class="auto-hint" id="autoHint">Auto cashout off</div>
+
+      <!-- AUTO CASHOUT PANEL -->
+      <div class="panel">
+        <div class="panel-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto Cashout</div>
+        <div class="auto-row">
+          <button class="switch" id="autoSwitch" aria-label="Toggle auto cashout"><span></span></button>
+          <div class="auto-input-wrap" id="autoWrap">
+            <input type="number" id="autoInput" value="2.00" step="0.10" min="1.01" disabled inputmode="decimal">
+            <span class="sfx">x</span>
+          </div>
+        </div>
+        <div class="auto-hint" id="autoHint">Auto cashout off</div>
+      </div>
     </div>
 
+    <!-- ACTION BUTTON -->
     <button class="action-btn" id="actionBtn">
       <span class="btn-text">BET</span>
       <span class="btn-sub">100</span>
@@ -346,7 +378,7 @@ input[type=number]{-moz-appearance:textfield}
 
 <script>
 /* =========================================================
-   AVIATOR CRASH GAME
+   AVIATOR CRASH GAME — MOBILE OPTIMIZED
    ========================================================= */
 const $ = id => document.getElementById(id);
 
@@ -370,14 +402,14 @@ const elReset  = $('resetBtn');
 
 /* ---------- CONFIG ---------- */
 const START_BALANCE = 5000;
-const GROWTH   = 1.15;    // multiplier = GROWTH ^ seconds
-const WAIT_TIME = 6;      // seconds between rounds
-const CRASH_HOLD = 2.8;   // seconds showing crash
-const MIN_BET  = 10;
+const GROWTH    = 1.15;
+const WAIT_TIME = 6;
+const CRASH_HOLD= 2.8;
+const MIN_BET   = 10;
 
 /* ---------- STATE ---------- */
 let balance   = START_BALANCE;
-let phase     = 'waiting';   // waiting | flying | crashed
+let phase     = 'waiting';
 let waitLeft  = WAIT_TIME;
 let elapsed   = 0;
 let mult      = 1;
@@ -410,7 +442,7 @@ function toast(msg, type){
   elToast.textContent = msg;
   elToast.className = 'toast show ' + (type || '');
   clearTimeout(toast._t);
-  toast._t = setTimeout(()=> elToast.classList.remove('show'), 2300);
+  toast._t = setTimeout(()=> elToast.classList.remove('show'), 2200);
 }
 
 function updateBalance(animate){
@@ -423,9 +455,8 @@ function updateBalance(animate){
   elReset.classList.toggle('broke', balance < MIN_BET);
 }
 
-/* Provably-fair-ish crash point generator (1% house edge) */
 function generateCrash(){
-  const e = 4294967296; // 2^32
+  const e = 4294967296;
   const arr = new Uint32Array(1);
   crypto.getRandomValues(arr);
   const h = arr[0];
@@ -434,7 +465,7 @@ function generateCrash(){
 }
 
 /* =========================================================
-   CANVAS SETUP
+   CANVAS
    ========================================================= */
 let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -447,18 +478,20 @@ function resize(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 new ResizeObserver(resize).observe(elStage);
-window.addEventListener('orientationchange', ()=> setTimeout(resize, 120));
+window.addEventListener('orientationchange', ()=> setTimeout(resize, 150));
 
 /* =========================================================
-   GEOMETRY
+   GEOMETRY — responsive padding for small screens
    ========================================================= */
-const PAD_X = 46, PAD_Y = 54;
+function padX(){ return Math.max(28, Math.min(46, W * 0.09)); }
+function padY(){ return Math.max(38, Math.min(54, H * 0.16)); }
 
-function fForMult(m){ return 1 - 1 / Math.max(m, 1); }        // 0 .. →1
+function fForMult(m){ return 1 - 1 / Math.max(m, 1); }
 
 function posFromF(f){
-  const x = PAD_X + (W - 2 * PAD_X) * Math.pow(f, 0.78);
-  const y = (H - PAD_Y) - (H - 2 * PAD_Y) * Math.pow(f, 2.3);
+  const px = padX(), py = padY();
+  const x = px + (W - 2 * px) * Math.pow(f, 0.78);
+  const y = (H - py) - (H - 2 * py) * Math.pow(f, 2.3);
   return { x, y };
 }
 
@@ -469,7 +502,7 @@ function drawGrid(){
   ctx.save();
   ctx.strokeStyle = 'rgba(110,150,255,.055)';
   ctx.lineWidth = 1;
-  const step = 64;
+  const step = Math.max(40, Math.min(64, W / 9));
   ctx.beginPath();
   for(let x = 0; x < W; x += step){ ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
   for(let y = 0; y < H; y += step){ ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
@@ -479,15 +512,12 @@ function drawGrid(){
 
 function drawCurve(cur){
   const fMax = fForMult(cur);
-  const N = 150;
+  const N = 130;
   const pts = [];
-  for(let i = 0; i <= N; i++){
-    pts.push(posFromF(fMax * i / N));
-  }
+  for(let i = 0; i <= N; i++) pts.push(posFromF(fMax * i / N));
 
   const crashed = (phase === 'crashed');
 
-  /* ---- area fill ---- */
   ctx.beginPath();
   ctx.moveTo(pts[0].x, H);
   ctx.lineTo(pts[0].x, pts[0].y);
@@ -507,7 +537,6 @@ function drawCurve(cur){
   ctx.fillStyle = g;
   ctx.fill();
 
-  /* ---- stroke ---- */
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
   for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
@@ -521,11 +550,11 @@ function drawCurve(cur){
     sg.addColorStop(1, '#ff4757');
   }
   ctx.strokeStyle = sg;
-  ctx.lineWidth = 3.4;
+  ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.shadowColor = crashed ? 'rgba(255,71,87,.95)' : 'rgba(255,110,80,.8)';
-  ctx.shadowBlur = 20;
+  ctx.shadowBlur = 18;
   ctx.stroke();
   ctx.shadowBlur = 0;
 }
@@ -539,14 +568,16 @@ function drawPlane(cur, alpha){
   let ang = Math.atan2(p2.y - p.y, p2.x - p.x);
   if(!isFinite(ang) || (Math.abs(p2.x - p.x) < 1e-6 && Math.abs(p2.y - p.y) < 1e-6)) ang = 0;
 
+  const scale = Math.max(0.82, Math.min(1.15, W / 420));
   const bob = Math.sin(clock * 3.4) * 2.2;
 
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(p.x, p.y + bob);
   ctx.rotate(ang);
+  ctx.scale(scale, scale);
 
-  /* engine flame */
+  /* flame */
   const flameLen = 16 + Math.sin(clock * 22) * 6;
   const fg = ctx.createLinearGradient(-10, 0, -10 - flameLen, 0);
   fg.addColorStop(0,   'rgba(255,220,120,.95)');
@@ -560,11 +591,10 @@ function drawPlane(cur, alpha){
   ctx.fillStyle = fg;
   ctx.fill();
 
-  /* glow */
+  /* glow + body */
   ctx.shadowColor = 'rgba(255,107,129,.95)';
-  ctx.shadowBlur = 26;
+  ctx.shadowBlur = 24;
 
-  /* body */
   ctx.beginPath();
   ctx.moveTo(20, 0);
   ctx.lineTo(-12, -11);
@@ -578,7 +608,7 @@ function drawPlane(cur, alpha){
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  /* cockpit accent */
+  /* accent */
   ctx.beginPath();
   ctx.moveTo(20, 0);
   ctx.lineTo(-1, -4.2);
@@ -589,14 +619,14 @@ function drawPlane(cur, alpha){
 
   ctx.restore();
 
-  /* current position dot */
+  /* dot */
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.beginPath();
-  ctx.arc(p.x, p.y + bob, 4.2, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y + bob, 4, 0, Math.PI * 2);
   ctx.fillStyle = '#fff';
   ctx.shadowColor = '#ff4757';
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = 16;
   ctx.fill();
   ctx.restore();
 }
@@ -734,7 +764,6 @@ function updateActionButton(){
   const sub = elAction.querySelector('.btn-sub');
   elAction.className = 'action-btn';
 
-  /* --- live cashout --- */
   if(phase === 'flying' && currentBet > 0 && !cashedOut){
     elAction.classList.add('cashout');
     txt.textContent = 'CASH OUT';
@@ -742,7 +771,6 @@ function updateActionButton(){
     return;
   }
 
-  /* --- bet queued --- */
   if(nextBet > 0){
     if(phase === 'waiting'){
       elAction.classList.add('cancel');
@@ -756,7 +784,6 @@ function updateActionButton(){
     return;
   }
 
-  /* --- broke --- */
   if(balance < MIN_BET){
     elAction.classList.add('cancel');
     txt.textContent = 'RESET COINS';
@@ -764,7 +791,6 @@ function updateActionButton(){
     return;
   }
 
-  /* --- normal bet --- */
   elAction.classList.add('bet');
   if(phase === 'waiting'){
     txt.textContent = 'BET';
@@ -785,7 +811,6 @@ function loop(now){
   last = now;
   clock += dt;
 
-  /* ---------- UPDATE ---------- */
   if(phase === 'waiting'){
     waitLeft -= dt;
 
@@ -795,7 +820,6 @@ function loop(now){
       elStatus.textContent = 'Place your bet • Round in ' + Math.max(0, waitLeft).toFixed(1) + 's';
     }
 
-    /* keep sub-label fresh */
     if(nextBet === 0){
       const sub = elAction.querySelector('.btn-sub');
       if(sub) sub.textContent = fmt(betValue()) + ' coins';
@@ -827,7 +851,6 @@ function loop(now){
     if(crashHold <= 0) endCrash();
   }
 
-  /* ---------- RENDER ---------- */
   render();
   requestAnimationFrame(loop);
 }
@@ -913,7 +936,7 @@ elReset.addEventListener('click', ()=>{
   resetGame();
 });
 
-/* keyboard: SPACE = bet / cashout */
+/* keyboard (desktop fallback) */
 window.addEventListener('keydown', e=>{
   if(e.code === 'Space' && document.activeElement.tagName !== 'INPUT'){
     e.preventDefault();
