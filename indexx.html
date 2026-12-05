@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Aviator — Crash Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1fd97a; --green-d:#0fa85c;
+  --red:#ff4757; --gold:#ffc93c; --blue:#4a9eff;
+  --text:#e8eefc; --muted:#7e8aa3;
+  --line:rgba(255,255,255,.075);
+  --panel:rgba(18,25,40,.82);
+}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:
+    radial-gradient(900px 620px at 12% -12%, #1b2a4d 0%, transparent 62%),
+    radial-gradient(900px 620px at 92% 112%, #2a1440 0%, transparent 62%),
+    #070a12;
+  color:var(--text);
+  display:grid; place-items:center;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+::-webkit-scrollbar{width:0}
+
+.app{
+  width:min(1080px,100%);
+  height:100%; max-height:820px;
+  display:flex; flex-direction:column;
+  gap:12px; padding:14px;
+}
+
+/* ============ TOP BAR ============ */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.6px;font-size:17px}
+.brand-icon{
+  width:40px;height:40px;display:grid;place-items:center;border-radius:13px;
+  background:linear-gradient(140deg,#ff6b81,#ff4757 55%,#c0392b);
+  box-shadow:0 8px 24px rgba(255,71,87,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  transform:rotate(-10deg);
+}
+.brand-icon i{font-size:17px;color:#fff}
+.brand-text small{display:block;font-size:9px;letter-spacing:3px;color:var(--muted);font-weight:700;margin-top:1px}
+
+.top-right{display:flex;align-items:center;gap:9px}
+.balance-box{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 16px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,201,60,.16),rgba(255,201,60,.05));
+  border:1px solid rgba(255,201,60,.3);
+  font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;
+}
+.balance-box i{color:var(--gold);font-size:15px}
+.balance-box .lbl{font-size:9px;letter-spacing:1.5px;color:var(--muted);font-weight:800}
+.balance-box.flash{animation:balFlash .65s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes balFlash{
+  0%{transform:scale(1);box-shadow:0 0 0 rgba(255,201,60,0)}
+  40%{transform:scale(1.09);box-shadow:0 0 30px rgba(255,201,60,.6)}
+  100%{transform:scale(1);box-shadow:0 0 0 rgba(255,201,60,0)}
+}
+.reset-btn{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-weight:800;font-size:12.5px;letter-spacing:.4px;
+  transition:.2s;
+}
+.reset-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.reset-btn i{transition:transform .55s cubic-bezier(.5,-.4,.4,1.4)}
+.reset-btn:hover i{transform:rotate(-360deg)}
+.reset-btn.broke{
+  background:linear-gradient(180deg,#ff6b81,#e0303f);
+  border-color:#ff4757;color:#fff;
+  animation:pulseRed 1.3s ease-in-out infinite;
+}
+@keyframes pulseRed{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,71,87,.55)}
+  50%{box-shadow:0 0 0 12px rgba(255,71,87,0)}
+}
+
+/* ============ STAGE ============ */
+.stage{
+  position:relative;flex:1 1 auto;min-height:230px;
+  border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,#0e1729 0%,#080d18 100%);
+  border:1px solid var(--line);
+  box-shadow:inset 0 0 90px rgba(80,120,255,.07), 0 22px 50px rgba(0,0,0,.5);
+}
+.stage.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  20%{transform:translate(-9px,5px) rotate(-.5deg)}
+  40%{transform:translate(8px,-6px) rotate(.5deg)}
+  60%{transform:translate(-6px,-4px) rotate(-.3deg)}
+  80%{transform:translate(5px,5px) rotate(.3deg)}
+}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.overlay-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;pointer-events:none;
+}
+.multiplier{
+  font-size:clamp(44px,9vw,100px);font-weight:900;letter-spacing:-4px;line-height:1;
+  color:#fff;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 40px rgba(120,180,255,.55),0 0 110px rgba(80,120,255,.35);
+  transition:color .25s, text-shadow .25s;
+}
+.multiplier .x{font-size:.42em;opacity:.55;margin-left:2px;letter-spacing:0}
+.multiplier.crashed{
+  color:var(--red);
+  text-shadow:0 0 50px rgba(255,71,87,.85),0 0 120px rgba(255,71,87,.5);
+}
+.multiplier.flying{animation:multPulse .9s ease-in-out infinite}
+@keyframes multPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.035)}
+}
+.status{
+  font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;
+  color:var(--muted);
+}
+.status.live{color:var(--gold)}
+
+.crash-flash{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,71,87,.75),transparent 68%);
+}
+.crash-flash.on{animation:crashFlash .75s ease-out}
+@keyframes crashFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+
+.toast{
+  position:absolute;top:14px;left:50%;transform:translate(-50%,-140%);
+  padding:10px 20px;border-radius:13px;font-size:13px;font-weight:800;letter-spacing:.3px;
+  background:rgba(12,18,30,.94);border:1px solid var(--line);
+  box-shadow:0 14px 34px rgba(0,0,0,.55);
+  transition:transform .4s cubic-bezier(.2,.9,.3,1.4), opacity .3s;
+  opacity:0;white-space:nowrap;backdrop-filter:blur(12px);z-index:20;
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.win{color:var(--green);border-color:rgba(31,217,122,.45);box-shadow:0 14px 34px rgba(31,217,122,.22)}
+.toast.lose{color:var(--red);border-color:rgba(255,71,87,.45);box-shadow:0 14px 34px rgba(255,71,87,.22)}
+
+/* ============ CONTROLS ============ */
+.controls{
+  display:grid;grid-template-columns:1.15fr .95fr 1.05fr;gap:11px;flex:0 0 auto;
+}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:12px;display:flex;flex-direction:column;gap:9px;backdrop-filter:blur(14px);
+}
+.panel-label{
+  display:flex;align-items:center;gap:7px;
+  font-size:10.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);
+}
+.panel-label i{color:var(--blue);font-size:11px}
+
+.bet-input-row{display:flex;align-items:center;gap:8px}
+.mini-btn{
+  width:40px;height:42px;flex:0 0 auto;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-weight:900;font-size:13px;
+  transition:transform .13s,background .15s;
+}
+.mini-btn:hover{background:rgba(255,255,255,.14)}
+.mini-btn:active{transform:scale(.9)}
+#betInput{
+  flex:1;min-width:0;height:42px;text-align:center;
+  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:12px;
+  color:var(--text);font-family:inherit;font-weight:900;font-size:16.5px;
+  font-variant-numeric:tabular-nums;outline:none;transition:.2s;
+}
+#betInput:focus{border-color:rgba(74,158,255,.65);box-shadow:0 0 0 3px rgba(74,158,255,.14)}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+
+.chips{display:flex;gap:6px}
+.chip{
+  flex:1;padding:7px 0;border-radius:10px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);
+  color:var(--muted);font-family:inherit;font-weight:800;font-size:11.5px;
+  transition:.15s;
+}
+.chip:hover{background:rgba(255,255,255,.13);color:var(--text);transform:translateY(-1px)}
+.chip:active{transform:translateY(0) scale(.95)}
+
+.auto-row{display:flex;align-items:center;gap:10px}
+.switch{
+  width:48px;height:27px;flex:0 0 auto;border-radius:99px;border:none;cursor:pointer;
+  background:rgba(255,255,255,.13);position:relative;transition:.28s;
+}
+.switch span{
+  position:absolute;top:3.5px;left:3.5px;width:20px;height:20px;border-radius:50%;
+  background:#fff;transition:.28s cubic-bezier(.2,.9,.3,1.4);
+  box-shadow:0 2px 7px rgba(0,0,0,.45);
+}
+.switch.on{background:var(--green);box-shadow:0 0 18px rgba(31,217,122,.55)}
+.switch.on span{left:24.5px}
+
+.auto-input-wrap{
+  flex:1;display:flex;align-items:center;gap:4px;height:42px;padding:0 12px;
+  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:12px;
+  transition:.2s;
+}
+.auto-input-wrap.active{border-color:rgba(31,217,122,.55);box-shadow:0 0 0 3px rgba(31,217,122,.1)}
+.auto-input-wrap input{
+  flex:1;min-width:0;background:none;border:none;outline:none;
+  color:var(--text);font-family:inherit;font-weight:900;font-size:16px;
+  font-variant-numeric:tabular-nums;text-align:right;
+}
+.auto-input-wrap input:disabled{opacity:.35}
+.auto-input-wrap .sfx{font-weight:900;color:var(--muted);font-size:14px}
+.auto-hint{font-size:10.5px;font-weight:700;letter-spacing:.6px;color:var(--muted);min-height:13px}
+.auto-hint.on{color:var(--green)}
+
+.action-btn{
+  position:relative;overflow:hidden;border:none;border-radius:18px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-family:inherit;color:#04140a;min-height:82px;
+  background:linear-gradient(180deg,#35f093,#0fa85c);
+  box-shadow:0 12px 32px rgba(31,217,122,.35),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .12s,box-shadow .28s,background .3s,color .3s;
+}
+.action-btn::after{
+  content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite;
+}
+@keyframes shine{0%,72%{left:-60%}100%{left:150%}}
+.action-btn:active{transform:scale(.965)}
+.btn-text{font-size:19px;font-weight:900;letter-spacing:1.2px;z-index:1}
+.btn-sub{font-size:12.5px;font-weight:800;opacity:.72;letter-spacing:.4px;z-index:1;font-variant-numeric:tabular-nums}
+
+.action-btn.cashout{
+  background:linear-gradient(180deg,#ffd75e,#f0a500);color:#2b1a00;
+  box-shadow:0 12px 34px rgba(255,201,60,.45),inset 0 1px 0 rgba(255,255,255,.5);
+  animation:cashPulse 1s ease-in-out infinite;
+}
+@keyframes cashPulse{
+  0%,100%{box-shadow:0 12px 34px rgba(255,201,60,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+  50%{box-shadow:0 12px 44px rgba(255,201,60,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+}
+.action-btn.cancel{
+  background:linear-gradient(180deg,#ffa14a,#e06c00);color:#2b1500;
+  box-shadow:0 12px 30px rgba(255,140,50,.32),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.action-btn.disabled{
+  background:linear-gradient(180deg,#2b3547,#1c2432);color:var(--muted);cursor:not-allowed;
+  box-shadow:none;
+}
+.action-btn.disabled::after{display:none}
+
+@media (max-width:780px){
+  .controls{grid-template-columns:1fr 1fr}
+  .action-btn{grid-column:1/-1;min-height:70px}
+  .brand-text{display:none}
+  .balance-box{padding:8px 13px;font-size:14.5px}
+  .reset-btn span{display:none}
+  .reset-btn{padding:10px 13px}
+}
+@media (max-height:640px){
+  .multiplier{font-size:clamp(34px,7vw,64px)}
+  .action-btn{min-height:64px}
+  .btn-text{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== TOP BAR ===== -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-plane"></i></div>
+      <div class="brand-text">AVIATOR<small>CRASH GAME</small></div>
+    </div>
+    <div class="top-right">
+      <div class="balance-box" id="balanceBox">
+        <i class="fa-solid fa-coins"></i>
+        <span id="balance">5,000</span>
+        <span class="lbl">COINS</span>
+      </div>
+      <button class="reset-btn" id="resetBtn">
+        <i class="fa-solid fa-arrow-rotate-left"></i><span>Reset</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STAGE ===== -->
+  <div class="stage" id="stage">
+    <canvas id="game"></canvas>
+    <div class="overlay-center">
+      <div class="multiplier" id="multiplier"><span id="multVal">1.00</span><span class="x">x</span></div>
+      <div class="status" id="status">Place your bet</div>
+    </div>
+    <div class="crash-flash" id="crashFlash"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- ===== CONTROLS ===== -->
+  <div class="controls">
+
+    <div class="panel">
+      <div class="panel-label"><i class="fa-solid fa-coins"></i> Bet Amount</div>
+      <div class="bet-input-row">
+        <button class="mini-btn" id="halfBtn">½</button>
+        <input type="number" id="betInput" value="100" min="1" step="10">
+        <button class="mini-btn" id="doubleBtn">2×</button>
+      </div>
+      <div class="chips">
+        <button class="chip" data-amt="100">100</button>
+        <button class="chip" data-amt="500">500</button>
+        <button class="chip" data-amt="1000">1K</button>
+        <button class="chip" data-amt="2500">2.5K</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto Cashout</div>
+      <div class="auto-row">
+        <button class="switch" id="autoSwitch"><span></span></button>
+        <div class="auto-input-wrap" id="autoWrap">
+          <input type="number" id="autoInput" value="2.00" step="0.10" min="1.01" disabled>
+          <span class="sfx">x</span>
+        </div>
+      </div>
+      <div class="auto-hint" id="autoHint">Auto cashout off</div>
+    </div>
+
+    <button class="action-btn" id="actionBtn">
+      <span class="btn-text">BET</span>
+      <span class="btn-sub">100</span>
+    </button>
+
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   AVIATOR CRASH GAME
+   ========================================================= */
+const $ = id => document.getElementById(id);
+
+const canvas   = $('game');
+const ctx      = canvas.getContext('2d');
+const elStage  = $('stage');
+const elBalance= $('balance');
+const elBalBox = $('balanceBox');
+const elMult   = $('multiplier');
+const elMultVal= $('multVal');
+const elStatus = $('status');
+const elAction = $('actionBtn');
+const elBet    = $('betInput');
+const elAutoIn = $('autoInput');
+const elAutoSw = $('autoSwitch');
+const elAutoWr = $('autoWrap');
+const elAutoHint=$('autoHint');
+const elToast  = $('toast');
+const elFlash  = $('crashFlash');
+const elReset  = $('resetBtn');
+
+/* ---------- CONFIG ---------- */
+const START_BALANCE = 5000;
+const GROWTH   = 1.15;    // multiplier = GROWTH ^ seconds
+const WAIT_TIME = 6;      // seconds between rounds
+const CRASH_HOLD = 2.8;   // seconds showing crash
+const MIN_BET  = 10;
+
+/* ---------- STATE ---------- */
+let balance   = START_BALANCE;
+let phase     = 'waiting';   // waiting | flying | crashed
+let waitLeft  = WAIT_TIME;
+let elapsed   = 0;
+let mult      = 1;
+let crashAt   = 2;
+let currentBet= 0;
+let nextBet   = 0;
+let cashedOut = false;
+let autoOn    = false;
+let autoAt    = 2;
+let crashHold = 0;
+let clock     = 0;
+
+/* =========================================================
+   PERSISTENCE
+   ========================================================= */
+function save(){ try{ localStorage.setItem('av_bal', String(balance)); }catch(e){} }
+function load(){
+  try{
+    const v = localStorage.getItem('av_bal');
+    if(v !== null && !isNaN(+v)) balance = +v;
+  }catch(e){}
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const fmt = n => Number(n).toLocaleString('en-US');
+
+function toast(msg, type){
+  elToast.textContent = msg;
+  elToast.className = 'toast show ' + (type || '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> elToast.classList.remove('show'), 2300);
+}
+
+function updateBalance(animate){
+  elBalance.textContent = fmt(Math.floor(balance));
+  if(animate){
+    elBalBox.classList.remove('flash');
+    void elBalBox.offsetWidth;
+    elBalBox.classList.add('flash');
+  }
+  elReset.classList.toggle('broke', balance < MIN_BET);
+}
+
+/* Provably-fair-ish crash point generator (1% house edge) */
+function generateCrash(){
+  const e = 4294967296; // 2^32
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  const h = arr[0];
+  const c = Math.floor((100 * e - h) / (e - h)) / 100;
+  return Math.max(1, c);
+}
+
+/* =========================================================
+   CANVAS SETUP
+   ========================================================= */
+let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+function resize(){
+  const r = elStage.getBoundingClientRect();
+  W = Math.max(1, r.width);
+  H = Math.max(1, r.height);
+  canvas.width  = Math.floor(W * DPR);
+  canvas.height = Math.floor(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+new ResizeObserver(resize).observe(elStage);
+window.addEventListener('orientationchange', ()=> setTimeout(resize, 120));
+
+/* =========================================================
+   GEOMETRY
+   ========================================================= */
+const PAD_X = 46, PAD_Y = 54;
+
+function fForMult(m){ return 1 - 1 / Math.max(m, 1); }        // 0 .. →1
+
+function posFromF(f){
+  const x = PAD_X + (W - 2 * PAD_X) * Math.pow(f, 0.78);
+  const y = (H - PAD_Y) - (H - 2 * PAD_Y) * Math.pow(f, 2.3);
+  return { x, y };
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function drawGrid(){
+  ctx.save();
+  ctx.strokeStyle = 'rgba(110,150,255,.055)';
+  ctx.lineWidth = 1;
+  const step = 64;
+  ctx.beginPath();
+  for(let x = 0; x < W; x += step){ ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+  for(let y = 0; y < H; y += step){ ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCurve(cur){
+  const fMax = fForMult(cur);
+  const N = 150;
+  const pts = [];
+  for(let i = 0; i <= N; i++){
+    pts.push(posFromF(fMax * i / N));
+  }
+
+  const crashed = (phase === 'crashed');
+
+  /* ---- area fill ---- */
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, H);
+  ctx.lineTo(pts[0].x, pts[0].y);
+  for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.lineTo(pts[pts.length - 1].x, H);
+  ctx.closePath();
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  if(crashed){
+    g.addColorStop(0, 'rgba(255,71,87,.34)');
+    g.addColorStop(1, 'rgba(255,71,87,0)');
+  }else{
+    g.addColorStop(0, 'rgba(255,110,80,.30)');
+    g.addColorStop(.55,'rgba(255,71,87,.12)');
+    g.addColorStop(1, 'rgba(255,71,87,0)');
+  }
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  /* ---- stroke ---- */
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+
+  const sg = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[pts.length-1].x, pts[pts.length-1].y);
+  if(crashed){
+    sg.addColorStop(0, '#ff8a95');
+    sg.addColorStop(1, '#ff2c40');
+  }else{
+    sg.addColorStop(0, '#ffb199');
+    sg.addColorStop(1, '#ff4757');
+  }
+  ctx.strokeStyle = sg;
+  ctx.lineWidth = 3.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = crashed ? 'rgba(255,71,87,.95)' : 'rgba(255,110,80,.8)';
+  ctx.shadowBlur = 20;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+function drawPlane(cur, alpha){
+  const f = fForMult(cur);
+  const p = posFromF(f);
+
+  const f2 = Math.min(f + 0.004, 0.99995);
+  const p2 = posFromF(f2);
+  let ang = Math.atan2(p2.y - p.y, p2.x - p.x);
+  if(!isFinite(ang) || (Math.abs(p2.x - p.x) < 1e-6 && Math.abs(p2.y - p.y) < 1e-6)) ang = 0;
+
+  const bob = Math.sin(clock * 3.4) * 2.2;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(p.x, p.y + bob);
+  ctx.rotate(ang);
+
+  /* engine flame */
+  const flameLen = 16 + Math.sin(clock * 22) * 6;
+  const fg = ctx.createLinearGradient(-10, 0, -10 - flameLen, 0);
+  fg.addColorStop(0,   'rgba(255,220,120,.95)');
+  fg.addColorStop(0.45,'rgba(255,120,50,.65)');
+  fg.addColorStop(1,   'rgba(255,60,40,0)');
+  ctx.beginPath();
+  ctx.moveTo(-9, -5.5);
+  ctx.lineTo(-10 - flameLen, 0);
+  ctx.lineTo(-9, 5.5);
+  ctx.closePath();
+  ctx.fillStyle = fg;
+  ctx.fill();
+
+  /* glow */
+  ctx.shadowColor = 'rgba(255,107,129,.95)';
+  ctx.shadowBlur = 26;
+
+  /* body */
+  ctx.beginPath();
+  ctx.moveTo(20, 0);
+  ctx.lineTo(-12, -11);
+  ctx.lineTo(-4.5, 0);
+  ctx.lineTo(-12, 11);
+  ctx.closePath();
+  const bg = ctx.createLinearGradient(-12, -11, 20, 11);
+  bg.addColorStop(0, '#ffe3e8');
+  bg.addColorStop(1, '#ffffff');
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  /* cockpit accent */
+  ctx.beginPath();
+  ctx.moveTo(20, 0);
+  ctx.lineTo(-1, -4.2);
+  ctx.lineTo(-1, 4.2);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,71,87,.9)';
+  ctx.fill();
+
+  ctx.restore();
+
+  /* current position dot */
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y + bob, 4.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = '#ff4757';
+  ctx.shadowBlur = 18;
+  ctx.fill();
+  ctx.restore();
+}
+
+function render(){
+  ctx.clearRect(0, 0, W, H);
+  drawGrid();
+
+  if(phase === 'flying'){
+    const cur = mult;
+    if(cur > 1.0005){
+      drawCurve(cur);
+      drawPlane(cur, 1);
+    }else{
+      drawPlane(1, 1);
+    }
+  }else if(phase === 'crashed'){
+    drawCurve(crashAt);
+    const a = Math.max(0, crashHold / CRASH_HOLD);
+    drawPlane(crashAt, Math.min(1, a * 1.6));
+  }else{
+    drawPlane(1, 0.9);
+  }
+}
+
+/* =========================================================
+   GAME FLOW
+   ========================================================= */
+function startRound(){
+  phase      = 'flying';
+  elapsed    = 0;
+  mult       = 1;
+  crashAt    = generateCrash();
+  cashedOut  = false;
+  currentBet = nextBet;
+  nextBet    = 0;
+
+  elMult.classList.remove('crashed');
+  elMult.classList.add('flying');
+  elStatus.textContent = '';
+  elStatus.classList.remove('live');
+
+  updateActionButton();
+}
+
+function doCrash(){
+  phase     = 'crashed';
+  crashHold = CRASH_HOLD;
+  mult      = crashAt;
+
+  elMult.classList.remove('flying');
+  elMult.classList.add('crashed');
+  elMultVal.textContent = crashAt.toFixed(2);
+
+  elStage.classList.remove('shake');
+  void elStage.offsetWidth;
+  elStage.classList.add('shake');
+  setTimeout(()=> elStage.classList.remove('shake'), 600);
+
+  elFlash.classList.remove('on');
+  void elFlash.offsetWidth;
+  elFlash.classList.add('on');
+
+  elStatus.textContent = 'FLEW AWAY AT ' + crashAt.toFixed(2) + 'x';
+  elStatus.classList.add('live');
+
+  if(currentBet > 0 && !cashedOut){
+    toast('- ' + fmt(currentBet) + ' coins lost', 'lose');
+  }
+
+  updateActionButton();
+}
+
+function endCrash(){
+  phase      = 'waiting';
+  waitLeft   = WAIT_TIME;
+  currentBet = 0;
+  cashedOut  = false;
+  mult       = 1;
+  elapsed    = 0;
+
+  elMult.classList.remove('crashed');
+  elMultVal.textContent = '1.00';
+  elStatus.classList.remove('live');
+
+  updateActionButton();
+}
+
+function cashOut(at, isAuto){
+  if(!currentBet || cashedOut) return;
+  cashedOut = true;
+
+  const win = Math.floor(currentBet * at);
+  balance += win;
+  save();
+  updateBalance(true);
+
+  toast((isAuto ? 'AUTO ' : '') + 'CASHED OUT  ' + fmt(win) + ' @ ' + at.toFixed(2) + 'x', 'win');
+  updateActionButton();
+}
+
+/* =========================================================
+   ACTION BUTTON LOGIC
+   ========================================================= */
+function betValue(){
+  const v = Math.floor(Number(elBet.value));
+  return (!v || v < 1) ? MIN_BET : v;
+}
+
+function placeBet(){
+  const amt = Math.floor(Number(elBet.value));
+  if(!amt || amt < MIN_BET) return toast('Minimum bet is ' + MIN_BET, 'lose');
+  if(amt > balance)         return toast('Not enough coins!', 'lose');
+  if(nextBet > 0)           return;
+
+  balance -= amt;
+  nextBet  = amt;
+  save();
+  updateBalance(true);
+  updateActionButton();
+}
+
+function cancelBet(){
+  if(nextBet <= 0) return;
+  balance += nextBet;
+  nextBet = 0;
+  save();
+  updateBalance(true);
+  toast('Bet cancelled — ' + fmt(balance) + ' coins', '');
+  updateActionButton();
+}
+
+function updateActionButton(){
+  const txt = elAction.querySelector('.btn-text');
+  const sub = elAction.querySelector('.btn-sub');
+  elAction.className = 'action-btn';
+
+  /* --- live cashout --- */
+  if(phase === 'flying' && currentBet > 0 && !cashedOut){
+    elAction.classList.add('cashout');
+    txt.textContent = 'CASH OUT';
+    sub.textContent = fmt(Math.floor(currentBet * mult));
+    return;
+  }
+
+  /* --- bet queued --- */
+  if(nextBet > 0){
+    if(phase === 'waiting'){
+      elAction.classList.add('cancel');
+      txt.textContent = 'CANCEL BET';
+      sub.textContent = fmt(nextBet) + ' coins';
+    }else{
+      elAction.classList.add('disabled');
+      txt.textContent = 'BET PLACED';
+      sub.textContent = fmt(nextBet) + ' • next round';
+    }
+    return;
+  }
+
+  /* --- broke --- */
+  if(balance < MIN_BET){
+    elAction.classList.add('cancel');
+    txt.textContent = 'RESET COINS';
+    sub.textContent = 'Balance empty';
+    return;
+  }
+
+  /* --- normal bet --- */
+  elAction.classList.add('bet');
+  if(phase === 'waiting'){
+    txt.textContent = 'BET';
+    sub.textContent = fmt(betValue()) + ' coins';
+  }else{
+    txt.textContent = 'BET NEXT';
+    sub.textContent = fmt(betValue()) + ' coins';
+  }
+}
+
+/* =========================================================
+   MAIN LOOP
+   ========================================================= */
+let last = performance.now();
+
+function loop(now){
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  clock += dt;
+
+  /* ---------- UPDATE ---------- */
+  if(phase === 'waiting'){
+    waitLeft -= dt;
+
+    if(nextBet > 0){
+      elStatus.textContent = 'Bet placed • Round in ' + Math.max(0, waitLeft).toFixed(1) + 's';
+    }else{
+      elStatus.textContent = 'Place your bet • Round in ' + Math.max(0, waitLeft).toFixed(1) + 's';
+    }
+
+    /* keep sub-label fresh */
+    if(nextBet === 0){
+      const sub = elAction.querySelector('.btn-sub');
+      if(sub) sub.textContent = fmt(betValue()) + ' coins';
+    }
+
+    if(waitLeft <= 0) startRound();
+
+  }else if(phase === 'flying'){
+    elapsed += dt;
+    mult = Math.pow(GROWTH, elapsed);
+
+    if(mult >= crashAt){
+      mult = crashAt;
+      doCrash();
+    }else{
+      elMultVal.textContent = mult.toFixed(2);
+
+      if(currentBet > 0 && !cashedOut){
+        elAction.querySelector('.btn-sub').textContent = fmt(Math.floor(currentBet * mult));
+
+        if(autoOn && autoAt >= 1.01 && mult >= autoAt){
+          cashOut(autoAt, true);
+        }
+      }
+    }
+
+  }else if(phase === 'crashed'){
+    crashHold -= dt;
+    if(crashHold <= 0) endCrash();
+  }
+
+  /* ---------- RENDER ---------- */
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   UI EVENTS
+   ========================================================= */
+elAction.addEventListener('click', ()=>{
+  if(phase === 'flying' && currentBet > 0 && !cashedOut){
+    cashOut(mult, false);
+    return;
+  }
+  if(nextBet > 0){
+    if(phase === 'waiting') cancelBet();
+    return;
+  }
+  if(balance < MIN_BET){
+    resetGame();
+    return;
+  }
+  placeBet();
+});
+
+/* quick chips */
+document.querySelectorAll('.chip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    elBet.value = btn.dataset.amt;
+    updateActionButton();
+  });
+});
+
+$('halfBtn').addEventListener('click', ()=>{
+  elBet.value = Math.max(MIN_BET, Math.floor(Number(elBet.value || 0) / 2));
+  updateActionButton();
+});
+$('doubleBtn').addEventListener('click', ()=>{
+  elBet.value = Math.max(MIN_BET, Math.floor(Number(elBet.value || 0) * 2));
+  updateActionButton();
+});
+
+elBet.addEventListener('input', ()=>{
+  if(phase === 'waiting' || phase === 'crashed') updateActionButton();
+});
+
+/* auto cashout */
+elAutoSw.addEventListener('click', ()=>{
+  autoOn = !autoOn;
+  elAutoSw.classList.toggle('on', autoOn);
+  elAutoIn.disabled = !autoOn;
+  elAutoWr.classList.toggle('active', autoOn);
+  elAutoHint.classList.toggle('on', autoOn);
+
+  if(autoOn){
+    autoAt = Math.max(1.01, Number(elAutoIn.value) || 2);
+    elAutoIn.value = autoAt.toFixed(2);
+    elAutoHint.textContent = 'Auto cashout at ' + autoAt.toFixed(2) + 'x';
+  }else{
+    elAutoHint.textContent = 'Auto cashout off';
+  }
+});
+
+elAutoIn.addEventListener('input', ()=>{
+  let v = Number(elAutoIn.value);
+  if(!isFinite(v)) v = 1.01;
+  autoAt = Math.max(1.01, v);
+  if(autoOn) elAutoHint.textContent = 'Auto cashout at ' + autoAt.toFixed(2) + 'x';
+});
+
+/* reset */
+function resetGame(){
+  balance   = START_BALANCE;
+  currentBet= 0;
+  nextBet   = 0;
+  cashedOut = false;
+  save();
+  updateBalance(true);
+  updateActionButton();
+  toast('Balance reset — ' + fmt(START_BALANCE) + ' free coins!', 'win');
+}
+
+elReset.addEventListener('click', ()=>{
+  if(balance > 0 && !confirm('Reset balance to ' + fmt(START_BALANCE) + ' coins?')) return;
+  resetGame();
+});
+
+/* keyboard: SPACE = bet / cashout */
+window.addEventListener('keydown', e=>{
+  if(e.code === 'Space' && document.activeElement.tagName !== 'INPUT'){
+    e.preventDefault();
+    elAction.click();
+  }
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+load();
+updateBalance(false);
+resize();
+updateActionButton();
+elStatus.textContent = 'Place your bet';
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
