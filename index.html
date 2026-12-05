@@ -95,7 +95,7 @@ body{
 
 /* ========== STAGE ========== */
 .stage{
-  position:relative;flex:1 1 auto;min-height:160px;
+  position:relative;flex:1 1 auto;min-height:140px;
   border-radius:20px;overflow:hidden;
   background:linear-gradient(180deg,#0e1729 0%,#080d18 100%);
   border:1px solid var(--line);
@@ -116,7 +116,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
   align-items:center;justify-content:center;gap:2px;pointer-events:none;
 }
 .multiplier{
-  font-size:clamp(40px,13vw,84px);font-weight:900;letter-spacing:-3px;line-height:1;
+  font-size:clamp(38px,12vw,84px);font-weight:900;letter-spacing:-3px;line-height:1;
   color:#fff;font-variant-numeric:tabular-nums;
   text-shadow:0 0 30px rgba(120,180,255,.55),0 0 80px rgba(80,120,255,.3);
   transition:color .25s, text-shadow .25s;
@@ -157,19 +157,16 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .toast.win{color:var(--green);border-color:rgba(31,217,122,.45)}
 .toast.lose{color:var(--red);border-color:rgba(255,71,87,.45)}
 
-/* ========== MOBILE CONTROLS (bottom sheet) ========== */
+/* ========== MOBILE CONTROLS ========== */
 .controls{
   flex:0 0 auto;
   display:flex;flex-direction:column;gap:8px;
 }
 
-.row-top{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;
-}
-
+/* Bet panel full width */
 .panel{
   background:var(--panel);border:1px solid var(--line);border-radius:16px;
-  padding:9px 10px;display:flex;flex-direction:column;gap:7px;
+  padding:10px 12px;display:flex;flex-direction:column;gap:8px;
   backdrop-filter:blur(14px);
 }
 .panel-label{
@@ -178,18 +175,18 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 }
 .panel-label i{color:var(--blue);font-size:10px}
 
-.bet-input-row{display:flex;align-items:center;gap:5px}
+.bet-input-row{display:flex;align-items:center;gap:6px}
 .mini-btn{
-  width:36px;height:38px;flex:0 0 auto;border-radius:10px;cursor:pointer;
+  width:42px;height:44px;flex:0 0 auto;border-radius:11px;cursor:pointer;
   background:rgba(255,255,255,.07);border:1px solid var(--line);
-  color:var(--text);font-family:inherit;font-weight:900;font-size:12px;
+  color:var(--text);font-family:inherit;font-weight:900;font-size:14px;
   transition:transform .1s,background .15s;
 }
 .mini-btn:active{transform:scale(.9);background:rgba(255,255,255,.16)}
 #betInput{
-  flex:1;min-width:0;height:38px;text-align:center;
-  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:10px;
-  color:var(--text);font-family:inherit;font-weight:900;font-size:15px;
+  flex:1;min-width:0;height:44px;text-align:center;
+  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:11px;
+  color:var(--text);font-family:inherit;font-weight:900;font-size:18px;
   font-variant-numeric:tabular-nums;outline:none;transition:.2s;
 }
 #betInput:focus{border-color:rgba(74,158,255,.65);box-shadow:0 0 0 3px rgba(74,158,255,.14)}
@@ -197,49 +194,93 @@ input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
 
-.chips{display:flex;gap:5px}
+.chips{display:flex;gap:6px}
 .chip{
-  flex:1;padding:6px 0;border-radius:9px;cursor:pointer;
+  flex:1;padding:9px 0;border-radius:10px;cursor:pointer;
   background:rgba(255,255,255,.05);border:1px solid var(--line);
-  color:var(--muted);font-family:inherit;font-weight:800;font-size:10.5px;
+  color:var(--muted);font-family:inherit;font-weight:800;font-size:12px;
   transition:.15s;
 }
 .chip:active{transform:scale(.93);background:rgba(255,255,255,.15);color:var(--text)}
 
-.auto-row{display:flex;align-items:center;gap:8px}
+/* ===== AUTO CASHOUT — OWN FULL-WIDTH ROW ===== */
+.auto-panel{
+  display:flex;align-items:center;gap:12px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:10px 14px;backdrop-filter:blur(14px);
+  min-height:64px;
+}
+.auto-left{
+  display:flex;align-items:center;gap:10px;flex:0 0 auto;
+}
+/* big obvious switch */
 .switch{
-  width:44px;height:25px;flex:0 0 auto;border-radius:99px;border:none;cursor:pointer;
-  background:rgba(255,255,255,.13);position:relative;transition:.28s;
+  position:relative;
+  width:62px;height:34px;
+  flex:0 0 auto;
+  border-radius:99px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.12);
+  cursor:pointer;
+  transition:background .28s,border-color .28s,box-shadow .28s;
+  padding:0;
 }
 .switch span{
-  position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
-  background:#fff;transition:.28s cubic-bezier(.2,.9,.3,1.4);
-  box-shadow:0 2px 6px rgba(0,0,0,.45);
+  position:absolute;top:3px;left:3px;
+  width:26px;height:26px;border-radius:50%;
+  background:#fff;
+  transition:left .28s cubic-bezier(.2,.9,.3,1.4), box-shadow .28s;
+  box-shadow:0 2px 8px rgba(0,0,0,.5);
 }
-.switch.on{background:var(--green);box-shadow:0 0 16px rgba(31,217,122,.55)}
-.switch.on span{left:22px}
+.switch.on{
+  background:var(--green);
+  border-color:var(--green);
+  box-shadow:0 0 20px rgba(31,217,122,.65);
+}
+.switch.on span{
+  left:31px;
+  box-shadow:0 0 12px rgba(255,255,255,.7);
+}
+.switch:active span{width:30px}
 
-.auto-input-wrap{
-  flex:1;display:flex;align-items:center;gap:3px;height:38px;padding:0 10px;
-  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:10px;
-  transition:.2s;min-width:0;
+.auto-title{
+  display:flex;flex-direction:column;gap:2px;line-height:1;
 }
-.auto-input-wrap.active{border-color:rgba(31,217,122,.55);box-shadow:0 0 0 3px rgba(31,217,122,.1)}
+.auto-title b{
+  font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--text);
+  display:flex;align-items:center;gap:5px;
+}
+.auto-title b i{color:var(--gold);font-size:11px}
+.auto-title small{
+  font-size:9.5px;font-weight:700;letter-spacing:.4px;color:var(--muted);
+}
+.auto-title small.on{color:var(--green)}
+
+/* right side input */
+.auto-right{flex:1;display:flex;justify-content:flex-end}
+.auto-input-wrap{
+  display:flex;align-items:center;gap:4px;
+  height:44px;padding:0 12px;min-width:104px;max-width:130px;
+  background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:11px;
+  transition:.2s;
+}
+.auto-input-wrap.active{
+  border-color:rgba(31,217,122,.6);
+  box-shadow:0 0 0 3px rgba(31,217,122,.12);
+}
 .auto-input-wrap input{
-  flex:1;min-width:0;background:none;border:none;outline:none;
-  color:var(--text);font-family:inherit;font-weight:900;font-size:15px;
+  flex:1;width:100%;min-width:0;background:none;border:none;outline:none;
+  color:var(--text);font-family:inherit;font-weight:900;font-size:17px;
   font-variant-numeric:tabular-nums;text-align:right;
 }
-.auto-input-wrap input:disabled{opacity:.35}
-.auto-input-wrap .sfx{font-weight:900;color:var(--muted);font-size:12px}
-.auto-hint{font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--muted);min-height:11px}
-.auto-hint.on{color:var(--green)}
+.auto-input-wrap input:disabled{opacity:.32}
+.auto-input-wrap .sfx{font-weight:900;color:var(--muted);font-size:13px}
 
 /* ========== BIG ACTION BUTTON ========== */
 .action-btn{
   position:relative;overflow:hidden;border:none;border-radius:16px;cursor:pointer;
   display:flex;align-items:center;justify-content:center;gap:10px;
-  font-family:inherit;color:#04140a;height:60px;flex:0 0 auto;
+  font-family:inherit;color:#04140a;height:62px;flex:0 0 auto;
   background:linear-gradient(180deg,#35f093,#0fa85c);
   box-shadow:0 8px 26px rgba(31,217,122,.35),inset 0 1px 0 rgba(255,255,255,.4);
   transition:transform .1s,box-shadow .28s,background .3s,color .3s;
@@ -252,8 +293,8 @@ input[type=number]{-moz-appearance:textfield}
 }
 @keyframes shine{0%,72%{left:-60%}100%{left:150%}}
 .action-btn:active{transform:scale(.97)}
-.btn-text{font-size:17px;font-weight:900;letter-spacing:1px;z-index:1;white-space:nowrap}
-.btn-sub{font-size:13px;font-weight:800;opacity:.75;letter-spacing:.3px;z-index:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn-text{font-size:18px;font-weight:900;letter-spacing:1px;z-index:1;white-space:nowrap}
+.btn-sub{font-size:13.5px;font-weight:800;opacity:.75;letter-spacing:.3px;z-index:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .action-btn.cashout{
   background:linear-gradient(180deg,#ffd75e,#f0a500);color:#2b1a00;
@@ -274,29 +315,23 @@ input[type=number]{-moz-appearance:textfield}
 }
 .action-btn.disabled::after{display:none}
 
-/* ========== LANDSCAPE / TABLET ========== */
-@media (min-width:560px){
-  .row-top{grid-template-columns:1fr 1fr;}
-  .btn-text{font-size:19px}
-  .btn-sub{font-size:14px}
-  .action-btn{height:64px}
-}
-@media (min-width:820px){
-  .app{max-width:1000px;margin:0 auto}
-}
-
-/* short screens: compress */
-@media (max-height:640px){
+/* ========== SHORT SCREENS ========== */
+@media (max-height:680px){
   .brand-text small{display:none}
-  .multiplier{font-size:clamp(34px,10vw,60px)}
+  .multiplier{font-size:clamp(32px,10vw,60px)}
   .action-btn{height:54px}
-  .btn-text{font-size:15px}
-  .panel{padding:7px 9px;gap:5px}
+  .btn-text{font-size:16px}
+  .panel{padding:8px 10px;gap:6px}
   .chips{display:none}
+  .auto-panel{padding:8px 12px;min-height:56px}
+  .switch{width:56px;height:30px}
+  .switch span{width:23px;height:23px}
+  .switch.on span{left:29px}
 }
-@media (max-height:500px){
+@media (max-height:520px){
   .panel-label{display:none}
   .action-btn{height:48px}
+  .auto-title small{display:none}
 }
 </style>
 </head>
@@ -333,37 +368,39 @@ input[type=number]{-moz-appearance:textfield}
     <div class="toast" id="toast"></div>
   </div>
 
-  <!-- ===== MOBILE CONTROLS ===== -->
+  <!-- ===== CONTROLS ===== -->
   <div class="controls">
 
-    <div class="row-top">
-      <!-- BET PANEL -->
-      <div class="panel">
-        <div class="panel-label"><i class="fa-solid fa-coins"></i> Bet Amount</div>
-        <div class="bet-input-row">
-          <button class="mini-btn" id="halfBtn">½</button>
-          <input type="number" id="betInput" value="100" min="1" step="10" inputmode="numeric">
-          <button class="mini-btn" id="doubleBtn">2×</button>
-        </div>
-        <div class="chips">
-          <button class="chip" data-amt="100">100</button>
-          <button class="chip" data-amt="500">500</button>
-          <button class="chip" data-amt="1000">1K</button>
-          <button class="chip" data-amt="2500">2.5K</button>
+    <!-- BET PANEL (full width) -->
+    <div class="panel">
+      <div class="panel-label"><i class="fa-solid fa-coins"></i> Bet Amount</div>
+      <div class="bet-input-row">
+        <button class="mini-btn" id="halfBtn">½</button>
+        <input type="number" id="betInput" value="100" min="1" step="10" inputmode="numeric">
+        <button class="mini-btn" id="doubleBtn">2×</button>
+      </div>
+      <div class="chips">
+        <button class="chip" data-amt="100">100</button>
+        <button class="chip" data-amt="500">500</button>
+        <button class="chip" data-amt="1000">1K</button>
+        <button class="chip" data-amt="2500">2.5K</button>
+      </div>
+    </div>
+
+    <!-- AUTO CASHOUT PANEL (full width, big switch) -->
+    <div class="auto-panel">
+      <div class="auto-left">
+        <button class="switch" id="autoSwitch" aria-label="Toggle auto cashout"><span></span></button>
+        <div class="auto-title">
+          <b><i class="fa-solid fa-wand-magic-sparkles"></i> AUTO CASHOUT</b>
+          <small id="autoHint">Off — tap to enable</small>
         </div>
       </div>
-
-      <!-- AUTO CASHOUT PANEL -->
-      <div class="panel">
-        <div class="panel-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto Cashout</div>
-        <div class="auto-row">
-          <button class="switch" id="autoSwitch" aria-label="Toggle auto cashout"><span></span></button>
-          <div class="auto-input-wrap" id="autoWrap">
-            <input type="number" id="autoInput" value="2.00" step="0.10" min="1.01" disabled inputmode="decimal">
-            <span class="sfx">x</span>
-          </div>
+      <div class="auto-right">
+        <div class="auto-input-wrap" id="autoWrap">
+          <input type="number" id="autoInput" value="2.00" step="0.10" min="1.01" disabled inputmode="decimal">
+          <span class="sfx">x</span>
         </div>
-        <div class="auto-hint" id="autoHint">Auto cashout off</div>
       </div>
     </div>
 
@@ -481,10 +518,10 @@ new ResizeObserver(resize).observe(elStage);
 window.addEventListener('orientationchange', ()=> setTimeout(resize, 150));
 
 /* =========================================================
-   GEOMETRY — responsive padding for small screens
+   GEOMETRY
    ========================================================= */
-function padX(){ return Math.max(28, Math.min(46, W * 0.09)); }
-function padY(){ return Math.max(38, Math.min(54, H * 0.16)); }
+function padX(){ return Math.max(26, Math.min(46, W * 0.09)); }
+function padY(){ return Math.max(34, Math.min(54, H * 0.16)); }
 
 function fForMult(m){ return 1 - 1 / Math.max(m, 1); }
 
@@ -568,7 +605,7 @@ function drawPlane(cur, alpha){
   let ang = Math.atan2(p2.y - p.y, p2.x - p.x);
   if(!isFinite(ang) || (Math.abs(p2.x - p.x) < 1e-6 && Math.abs(p2.y - p.y) < 1e-6)) ang = 0;
 
-  const scale = Math.max(0.82, Math.min(1.15, W / 420));
+  const scale = Math.max(0.78, Math.min(1.15, W / 420));
   const bob = Math.sin(clock * 3.4) * 2.2;
 
   ctx.save();
@@ -577,7 +614,6 @@ function drawPlane(cur, alpha){
   ctx.rotate(ang);
   ctx.scale(scale, scale);
 
-  /* flame */
   const flameLen = 16 + Math.sin(clock * 22) * 6;
   const fg = ctx.createLinearGradient(-10, 0, -10 - flameLen, 0);
   fg.addColorStop(0,   'rgba(255,220,120,.95)');
@@ -591,7 +627,6 @@ function drawPlane(cur, alpha){
   ctx.fillStyle = fg;
   ctx.fill();
 
-  /* glow + body */
   ctx.shadowColor = 'rgba(255,107,129,.95)';
   ctx.shadowBlur = 24;
 
@@ -608,7 +643,6 @@ function drawPlane(cur, alpha){
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  /* accent */
   ctx.beginPath();
   ctx.moveTo(20, 0);
   ctx.lineTo(-1, -4.2);
@@ -619,7 +653,6 @@ function drawPlane(cur, alpha){
 
   ctx.restore();
 
-  /* dot */
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.beginPath();
@@ -901,14 +934,15 @@ elAutoSw.addEventListener('click', ()=>{
   elAutoSw.classList.toggle('on', autoOn);
   elAutoIn.disabled = !autoOn;
   elAutoWr.classList.toggle('active', autoOn);
-  elAutoHint.classList.toggle('on', autoOn);
 
   if(autoOn){
     autoAt = Math.max(1.01, Number(elAutoIn.value) || 2);
     elAutoIn.value = autoAt.toFixed(2);
-    elAutoHint.textContent = 'Auto cashout at ' + autoAt.toFixed(2) + 'x';
+    elAutoHint.textContent = 'Active at ' + autoAt.toFixed(2) + 'x';
+    elAutoHint.classList.add('on');
   }else{
-    elAutoHint.textContent = 'Auto cashout off';
+    elAutoHint.textContent = 'Off — tap to enable';
+    elAutoHint.classList.remove('on');
   }
 });
 
@@ -916,7 +950,7 @@ elAutoIn.addEventListener('input', ()=>{
   let v = Number(elAutoIn.value);
   if(!isFinite(v)) v = 1.01;
   autoAt = Math.max(1.01, v);
-  if(autoOn) elAutoHint.textContent = 'Auto cashout at ' + autoAt.toFixed(2) + 'x';
+  if(autoOn) elAutoHint.textContent = 'Active at ' + autoAt.toFixed(2) + 'x';
 });
 
 /* reset */
