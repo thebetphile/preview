@@ -1,1 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aviator Play – Ai Navigator 🔥</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ========== RESET & BASE ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #05070a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px 12px 90px;
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+      /* Animated danger gradient background */
+      background: linear-gradient(135deg, #0a0c12 0%, #1a0b0b 40%, #0a0c12 100%);
+      background-size: 300% 300%;
+      animation: bgShift 12s ease infinite;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Animated neon grid overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(255, 60, 20, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 60, 20, 0.07) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(40px, 40px); }
+    }
+
+    /* Scanline overlay for edgy feel */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15) 0px,
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    /* ========== FLOATING EMBERS (CSS particles) ========== */
+    .embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .ember {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #ff6b35;
+      border-radius: 50%;
+      box-shadow: 0 0 8px 2px #ff3c00, 0 0 20px 4px rgba(255, 60, 0, 0.4);
+      animation: rise linear infinite;
+      bottom: -10px;
+      opacity: 0;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-100vh) scale(0.2); opacity: 0; }
+    }
+
+    /* Generate ember positions */
+    .ember:nth-child(1) { left: 5%; animation-duration: 8s; animation-delay: 0s; }
+    .ember:nth-child(2) { left: 15%; animation-duration: 11s; animation-delay: 1s; width: 2px; height: 2px; }
+    .ember:nth-child(3) { left: 25%; animation-duration: 9s; animation-delay: 2s; }
+    .ember:nth-child(4) { left: 35%; animation-duration: 13s; animation-delay: 0.5s; width: 4px; height: 4px; }
+    .ember:nth-child(5) { left: 48%; animation-duration: 7s; animation-delay: 3s; }
+    .ember:nth-child(6) { left: 58%; animation-duration: 10s; animation-delay: 1.5s; width: 2px; height: 2px; }
+    .ember:nth-child(7) { left: 68%; animation-duration: 12s; animation-delay: 0.8s; }
+    .ember:nth-child(8) { left: 78%; animation-duration: 8.5s; animation-delay: 2.5s; width: 3px; height: 3px; }
+    .ember:nth-child(9) { left: 88%; animation-duration: 9.5s; animation-delay: 1.2s; }
+    .ember:nth-child(10) { left: 95%; animation-duration: 14s; animation-delay: 0.3s; width: 2px; height: 2px; }
+    .ember:nth-child(11) { left: 10%; animation-duration: 10s; animation-delay: 4s; width: 4px; height: 4px; }
+    .ember:nth-child(12) { left: 42%; animation-duration: 7.5s; animation-delay: 2.2s; }
+
+    /* ========== HEADER ========== */
+    .header {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding: 8px 0;
+      position: relative;
+      z-index: 10;
+      animation: headerDrop 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+    }
+
+    @keyframes headerDrop {
+      0% { opacity: 0; transform: translateY(-30px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      font-size: 2.4rem;
+      color: #ff3c00;
+      text-shadow: 0 0 15px #ff3c00, 0 0 30px #ff6b00, 0 0 60px #ff3c00;
+      animation: flamePulse 1.2s infinite alternate;
+      transform-origin: center;
+    }
+
+    @keyframes flamePulse {
+      0% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 10px #ff3c00); }
+      100% { transform: scale(1.15) rotate(2deg); filter: drop-shadow(0 0 25px #ff6b00) drop-shadow(0 0 50px #ff3c00); }
+    }
+
+    .title h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff, #ffb347, #ff3c00, #ffb347, #fff);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: textShine 3s linear infinite;
+      position: relative;
+    }
+
+    @keyframes textShine {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .title h1 i {
+      font-size: 1.3rem;
+      background: none;
+      -webkit-text-fill-color: #ff6b35;
+      animation: fireIcon 0.8s infinite alternate;
+    }
+
+    @keyframes fireIcon {
+      0% { opacity: 0.7; transform: scale(1); text-shadow: 0 0 10px #ff6b35; }
+      100% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 20px #ff3c00, 0 0 40px #ff6b00; }
+    }
+
+    .subhead {
+      font-size: 0.7rem;
+      color: #ff9f1c;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(255, 107, 53, 0.8);
+    }
+
+    .subhead i {
+      color: #ff3c00;
+      font-size: 0.65rem;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #ff3c00, #ff6b35);
+      border: 1px solid #ffb347;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #0a0c12;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      box-shadow: 0 0 20px rgba(255, 60, 0, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.3);
+      animation: badgePulse 1.5s infinite alternate;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+      transform: rotate(25deg);
+      animation: shine 3s infinite linear;
+    }
+
+    @keyframes badgePulse {
+      0% { box-shadow: 0 0 15px rgba(255, 60, 0, 0.6), inset 0 0 8px rgba(255, 255, 255, 0.3); transform: scale(1); }
+      100% { box-shadow: 0 0 35px rgba(255, 60, 0, 1), inset 0 0 15px rgba(255, 255, 255, 0.5); transform: scale(1.05); }
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) rotate(25deg); }
+      30% { transform: translateX(100%) rotate(25deg); }
+      100% { transform: translateX(100%) rotate(25deg); }
+    }
+
+    /* ========== PROOF GRID ========== */
+    .proof-grid {
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .proof-card {
+      background: #0d1017;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 9 / 16;
+      display: flex;
+      flex-direction: column;
+      animation: cardFloat 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+      transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1), box-shadow 0.4s ease;
+      border: 1px solid rgba(255, 107, 53, 0.25);
+      box-shadow: 0 0 15px rgba(255, 60, 0, 0.15), inset 0 0 20px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Animated neon border using pseudo-element */
+    .proof-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 18px;
+      background: linear-gradient(45deg, #ff3c00, #ffb347, #ff6b35, #ff3c00, #ffb347);
+      background-size: 400% 400%;
+      z-index: -1;
+      animation: borderRotate 4s linear infinite;
+      opacity: 0.6;
+      filter: blur(4px);
+    }
+
+    @keyframes borderRotate {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .proof-card:nth-child(1) { animation-delay: 0.05s; }
+    .proof-card:nth-child(2) { animation-delay: 0.12s; }
+    .proof-card:nth-child(3) { animation-delay: 0.19s; }
+    .proof-card:nth-child(4) { animation-delay: 0.26s; }
+    .proof-card:nth-child(5) { animation-delay: 0.33s; }
+
+    @keyframes cardFloat {
+      0% { opacity: 0; transform: translateY(40px) scale(0.85) rotateX(15deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg); }
+    }
+
+    .proof-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 0 40px rgba(255, 60, 0, 0.6), 0 0 80px rgba(255, 107, 53, 0.3), inset 0 0 30px rgba(255, 60, 0, 0.1);
+      border-color: #ffb347;
+      z-index: 20;
+    }
+
+    .proof-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease, filter 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .proof-card:hover .proof-image {
+      transform: scale(1.08);
+      filter: brightness(1.1) contrast(1.1) saturate(1.2);
+    }
+
+    /* Shine sweep on image */
+    .proof-card .shine-overlay {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 200%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.25) 50%, transparent 70%);
+      transform: skewX(-20deg);
+      z-index: 3;
+      animation: imageShine 4s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes imageShine {
+      0% { left: -100%; }
+      20% { left: 100%; }
+      100% { left: 100%; }
+    }
+
+    /* Win tag on each card */
+    .win-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: linear-gradient(135deg, #ff3c00, #ff6b35);
+      color: #fff;
+      font-size: 0.55rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 0 15px rgba(255, 60, 0, 0.9), 0 0 30px rgba(255, 60, 0, 0.4);
+      letter-spacing: 0.8px;
+      z-index: 5;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: tagPulse 1s infinite alternate;
+    }
+
+    @keyframes tagPulse {
+      0% { box-shadow: 0 0 10px rgba(255, 60, 0, 0.7); transform: scale(1); }
+      100% { box-shadow: 0 0 25px rgba(255, 60, 0, 1), 0 0 45px rgba(255, 60, 0, 0.5); transform: scale(1.05); }
+    }
+
+    .win-tag i {
+      font-size: 0.5rem;
+      animation: boltFlash 0.5s infinite alternate;
+    }
+
+    @keyframes boltFlash {
+      0% { opacity: 0.5; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 10px #fff; }
+    }
+
+    /* Fallback */
+    .img-fallback {
+      width: 100%;
+      height: 100%;
+      background: #1a0b0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff3c00;
+      font-size: 2.5rem;
+      text-shadow: 0 0 20px #ff3c00;
+      animation: fallbackPulse 1s infinite alternate;
+    }
+
+    @keyframes fallbackPulse {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    /* ========== NOTE ========== */
+    .note {
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #ffb347;
+      margin-top: -8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 10px;
+      text-shadow: 0 0 15px rgba(255, 159, 28, 0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      position: relative;
+      z-index: 10;
+      animation: notePulse 2s infinite alternate;
+    }
+
+    @keyframes notePulse {
+      0% { opacity: 0.8; }
+      100% { opacity: 1; text-shadow: 0 0 25px rgba(255, 159, 28, 1); }
+    }
+
+    .note i {
+      color: #ff3c00;
+      font-size: 0.75rem;
+      animation: blink 1s infinite;
+    }
+
+    /* ========== CTA BUTTON ========== */
+    .cta-container {
+      width: 100%;
+      max-width: 500px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 20px 24px;
+      background: linear-gradient(to top, #05070a 60%, transparent);
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .cta-button {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(135deg, #ff3c00, #ff6b35, #ffb347);
+      background-size: 200% 200%;
+      border: 2px solid #ffb347;
+      border-radius: 60px;
+      padding: 18px 26px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0a0c12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      letter-spacing: -0.3px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      animation: buttonDangerPulse 1.5s infinite alternate;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 20px rgba(255, 60, 0, 0.8), 0 0 40px rgba(255, 60, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    @keyframes buttonDangerPulse {
+      0% {
+        box-shadow: 0 0 20px rgba(255, 60, 0, 0.8), 0 0 40px rgba(255, 60, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.2);
+        transform: scale(1);
+        background-position: 0% 50%;
+      }
+      100% {
+        box-shadow: 0 0 40px rgba(255, 60, 0, 1), 0 0 80px rgba(255, 60, 0, 0.6), inset 0 0 30px rgba(255, 255, 255, 0.4);
+        transform: scale(1.03);
+        background-position: 100% 50%;
+      }
+    }
+
+    .cta-button i {
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+    }
+
+    .cta-button:hover {
+      background: linear-gradient(135deg, #ff6b35, #ffb347, #ff3c00);
+      background-size: 200% 200%;
+      transform: scale(1.05);
+      box-shadow: 0 0 60px rgba(255, 60, 0, 1), 0 0 100px rgba(255, 107, 53, 0.6);
+      border-color: #fff;
+    }
+
+    .cta-button:hover i {
+      transform: translateX(6px) scale(1.15);
+    }
+
+    .cta-button:active {
+      transform: scale(0.97);
+    }
+
+    /* Shine sweep across button */
+    .cta-button::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0) 60%);
+      transform: rotate(25deg);
+      animation: buttonShine 3s infinite linear;
+      pointer-events: none;
+    }
+
+    @keyframes buttonShine {
+      0% { transform: translateX(-100%) rotate(25deg); }
+      25% { transform: translateX(100%) rotate(25deg); }
+      100% { transform: translateX(100%) rotate(25deg); }
+    }
+
+    /* Danger stripes on button edges */
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 60px;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(255, 255, 255, 0.1) 10px,
+        rgba(255, 255, 255, 0.1) 20px
+      );
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 380px) {
+      .title h1 { font-size: 1.3rem; }
+      .badge { font-size: 0.65rem; padding: 4px 10px; }
+      .proof-grid { gap: 10px; }
+      .cta-button { font-size: 1.05rem; padding: 16px 20px; }
+      .logo-icon { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating embers -->
+  <div class="embers">
+    <div class="ember"></div><div class="ember"></div><div class="ember"></div>
+    <div class="ember"></div><div class="ember"></div><div class="ember"></div>
+    <div class="ember"></div><div class="ember"></div><div class="ember"></div>
+    <div class="ember"></div><div class="ember"></div><div class="ember"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-area">
+      <i class="fas fa-plane logo-icon"></i>
+      <div class="title">
+        <h1>Aviator Play <i class="fas fa-fire"></i></h1>
+        <div class="subhead">
+          <i class="fas fa-robot"></i> Ai Navigator · Live proofs
+        </div>
+      </div>
+    </div>
+    <div class="badge">
+      <i class="fas fa-skull"></i> WIN
+    </div>
+  </div>
+
+  <!-- Proof Grid -->
+  <div class="proof-grid" id="proofGrid">
+    <!-- Injected by JS -->
+  </div>
+
+  <!-- Note -->
+  <div class="note">
+    <i class="fas fa-check-circle"></i> 100% real winning proofs · join now
+    <i class="fas fa-check-circle"></i>
+  </div>
+
+  <!-- Fixed CTA Button -->
+  <div class="cta-container">
+    <a href="https://t.me/+o0P-vJVPA7M5Zjll" target="_blank" rel="noopener noreferrer" class="cta-button" id="startBtn">
+      <i class="fas fa-play"></i> START NOW 
+      <i class="fas fa-arrow-right"></i>
+    </a>
+  </div>
+
+  <script>
+    (function() {
+      // Proof image filenames
+      const imageFiles = [
+        "6059743979424650267.webp",
+        "6061995779238335615.webp",
+        "6062389821012907399.webp",
+        "6064641620826591889.webp",
+        "6064641620826592029.webp"
+      ];
+
+      const grid = document.getElementById('proofGrid');
+      grid.innerHTML = '';
+
+      imageFiles.forEach((fileName, index) => {
+        const card = document.createElement('div');
+        card.className = 'proof-card';
+
+        // Shine overlay (for image sweep effect)
+        const shine = document.createElement('div');
+        shine.className = 'shine-overlay';
+        card.appendChild(shine);
+
+        // Win tag
+        const winTag = document.createElement('div');
+        winTag.className = 'win-tag';
+        winTag.innerHTML = '<i class="fas fa-bolt"></i> WIN';
+        card.appendChild(winTag);
+
+        // Image
+        const img = document.createElement('img');
+        img.className = 'proof-image';
+        img.src = fileName;
+        img.alt = `Aviator win proof ${index + 1}`;
+        img.loading = 'lazy';
+
+        img.onerror = function() {
+          const parent = this.parentNode;
+          if (parent) {
+            const fallback = document.createElement('div');
+            fallback.className = 'img-fallback';
+            fallback.innerHTML = '<i class="fas fa-skull"></i>';
+            parent.removeChild(this);
+            parent.appendChild(fallback);
+          }
+        };
+
+        card.appendChild(img);
+        grid.appendChild(card);
+      });
+
+      // Telegram Mini App integration
+      if (window.Telegram && window.Telegram.WebApp) {
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor('#05070a');
+        tg.setBackgroundColor('#05070a');
+
+        // Open Telegram link natively
+        const startBtn = document.getElementById('startBtn');
+        if (startBtn) {
+          startBtn.addEventListener('click', function(e) {
+            if (tg && tg.openTelegramLink) {
+              e.preventDefault();
+              tg.openTelegramLink('https://t.me/+o0P-vJVPA7M5Zjll');
+            }
+          });
+        }
+      }
+    })();
+  </script>
+
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</body>
+</html>
